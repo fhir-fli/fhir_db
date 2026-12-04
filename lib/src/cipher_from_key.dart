@@ -1,9 +1,15 @@
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:sqlite3/sqlite3.dart';
+import 'package:fhir_db/src/cipher_files_web.dart'
+    if (dart.library.io) 'package:fhir_db/src/cipher_files_io.dart';
+
+// The salt file and the native connection's cipher setup, `getOrCreateSalt`
+// and `cipherSetup`: on a device from `cipher_files_io.dart`, in a browser
+// from `cipher_files_web.dart`, which has no files and no cipher.
+export 'package:fhir_db/src/cipher_files_web.dart'
+    if (dart.library.io) 'package:fhir_db/src/cipher_files_io.dart';
 
 /// Number of iterations for PBKDF2 (adjust based on performance needs).
 const int pbkdf2Iterations = 100000;
@@ -52,23 +58,6 @@ List<int> pbkdf2({
   return result.sublist(0, keyLength);
 }
 
-/// Gets or creates a salt file for this database instance.
-Future<List<int>> getOrCreateSalt(String dbPath) async {
-  final saltFile = File('$dbPath/.fhir_db_salt');
-
-  if (saltFile.existsSync()) {
-    final saltBytes = await saltFile.readAsBytes();
-    if (saltBytes.length == 32) {
-      return saltBytes;
-    }
-  }
-
-  final salt = generateSalt();
-  await saltFile.parent.create(recursive: true);
-  await saltFile.writeAsBytes(salt);
-  return salt;
-}
-
 /// Derives a passphrase from a password using PBKDF2 for use with SQLCipher.
 ///
 /// Returns a hex-encoded key string suitable for `PRAGMA key = "x'...'";`
@@ -91,20 +80,4 @@ Future<String?> deriveDbKey({
 
   // Convert to hex string for PRAGMA key
   return derivedKey.map((b) => b.toRadixString(16).padLeft(2, '0')).join();
-}
-
-/// Creates a database setup callback that enables SQLCipher encryption.
-///
-/// Returns null if [hexKey] is null or empty (no encryption).
-/// Use with: `NativeDatabase(File(path), setup: cipherSetup(hexKey))`
-void Function(Database)? cipherSetup(String? hexKey) {
-  if (hexKey == null || hexKey.isEmpty) {
-    return null;
-  }
-  return (Database db) {
-    db
-      ..execute("PRAGMA cipher = 'sqlcipher';")
-      ..execute('PRAGMA legacy = 4;')
-      ..execute("PRAGMA key = \"x'$hexKey'\";");
-  };
 }

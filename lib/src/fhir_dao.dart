@@ -1,6 +1,5 @@
 // ignore_for_file: lines_longer_than_80_chars
 import 'dart:convert';
-import 'dart:io';
 import 'dart:math' as math;
 
 import 'package:drift/drift.dart';
@@ -8,6 +7,8 @@ import 'package:fhir_db/src/fhir_db.dart';
 import 'package:fhir_db/src/fhir_model.dart';
 import 'package:fhir_db/src/has_parameter.dart';
 import 'package:fhir_db/src/new_id.dart';
+import 'package:fhir_db/src/report_error_web.dart'
+    if (dart.library.io) 'package:fhir_db/src/report_error_io.dart';
 import 'package:fhir_db/src/search/compartment_scope.dart';
 import 'package:fhir_db/src/search/contained_index.dart';
 import 'package:fhir_db/src/search/custom_search_parameters.dart';
@@ -406,7 +407,8 @@ class FhirDao<R extends FhirNode, T extends Object>
   }
 
   /// [saveResourceList], answering false for a store or index failure
-  /// instead of throwing it; the failure is printed to stderr and the
+  /// instead of throwing it; the failure is printed to stderr (the console
+  /// in a browser) and the
   /// database is left as it was. An invalid SearchParameter is thrown
   /// before anything runs, as it always was.
   Future<bool> saveResources(
@@ -429,7 +431,7 @@ class FhirDao<R extends FhirNode, T extends Object>
       // that throws, is the false this method promises and the transaction
       // rolls back (indexing_failure_test, review_integrity_test); the
       // singular saveResource throws instead.
-      stderr.writeln('Error in saveResources: $e');
+      reportError('Error in saveResources: $e');
       return false;
     }
   }

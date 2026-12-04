@@ -1,5 +1,21 @@
 # fhir_db
 
+## Unreleased
+
+- **The library compiles for the web.** It imported
+  `package:sqlite3/sqlite3.dart` (through `cipherSetup` and
+  `waitForWriters`), which needs `dart:ffi`, so nothing that imported
+  `fhir_db` built with `dart2js`. The native-only pieces now come in by
+  conditional import: on a device `getOrCreateSalt`, `cipherSetup` and
+  `waitForWriters` are unchanged; in a browser `getOrCreateSalt` and
+  `waitForWriters` throw `UnsupportedError`, and `cipherSetup` returns null
+  for no key, as before, and throws `UnsupportedError` for a key, since
+  the `sqlite3.wasm` drift loads has no cipher and would ignore it. The
+  DAO, schema and search are the same code on both. `saveResources`
+  reports its failure on the browser console where a device uses stderr.
+  Test: `test/web/library_on_web_test.dart`
+  (`dart test -p chrome test/web`), which does not compile on 0.16.4.
+
 ## [0.16.4]
 
 - **`close()` no longer waits forever when the background re-index was
