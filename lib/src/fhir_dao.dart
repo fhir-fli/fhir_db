@@ -7,8 +7,8 @@ import 'package:fhir_db/src/fhir_db.dart';
 import 'package:fhir_db/src/fhir_model.dart';
 import 'package:fhir_db/src/has_parameter.dart';
 import 'package:fhir_db/src/new_id.dart';
-import 'package:fhir_db/src/report_error_web.dart'
-    if (dart.library.io) 'package:fhir_db/src/report_error_io.dart';
+import 'package:fhir_db/src/report_error_io.dart'
+    if (dart.library.js_interop) 'package:fhir_db/src/report_error_web.dart';
 import 'package:fhir_db/src/search/compartment_scope.dart';
 import 'package:fhir_db/src/search/contained_index.dart';
 import 'package:fhir_db/src/search/custom_search_parameters.dart';

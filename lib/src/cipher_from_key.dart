@@ -2,14 +2,14 @@ import 'dart:convert';
 import 'dart:math';
 
 import 'package:crypto/crypto.dart';
-import 'package:fhir_db/src/cipher_files_web.dart'
-    if (dart.library.io) 'package:fhir_db/src/cipher_files_io.dart';
+import 'package:fhir_db/src/cipher_files_io.dart'
+    if (dart.library.js_interop) 'package:fhir_db/src/cipher_files_web.dart';
 
 // The salt file and the native connection's cipher setup, `getOrCreateSalt`
 // and `cipherSetup`: on a device from `cipher_files_io.dart`, in a browser
 // from `cipher_files_web.dart`, which has no files and no cipher.
-export 'package:fhir_db/src/cipher_files_web.dart'
-    if (dart.library.io) 'package:fhir_db/src/cipher_files_io.dart';
+export 'package:fhir_db/src/cipher_files_io.dart'
+    if (dart.library.js_interop) 'package:fhir_db/src/cipher_files_web.dart';
 
 /// Number of iterations for PBKDF2 (adjust based on performance needs).
 const int pbkdf2Iterations = 100000;
