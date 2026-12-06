@@ -1,0 +1,775 @@
+Running build hooks...Running build hooks...00:00 +0: loading test/value_set_not_evaluable_test.dart
+00:00 +0: test/value_set_not_evaluable_test.dart: :in refuses a ValueSet the store does not hold
+00:00 +1: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +2: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +3: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +4: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +5: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +6: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +7: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +8: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +9: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +10: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +11: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +12: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +13: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +14: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +15: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +16: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +17: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +18: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +19: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +20: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +21: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +22: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +23: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +24: test/date_range_test.dart: open bounds are stored as the sentinels, never NULL
+00:00 +25: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:00 +26: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:00 +27: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:01 +28: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:01 +29: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:01 +30: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:01 +31: test/hygiene_test.dart: :in refuses a compose with include.filter
+00:01 +32: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +33: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +34: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +35: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +36: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +37: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +38: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +39: test/reference_targets_test.dart: follows the search parameter, not the element name
+00:01 +40: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +41: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +42: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +43: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +44: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +45: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +46: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +47: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +48: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +49: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +50: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +51: test/search_compartment_test.dart: every parameter the definition names puts a resource in
+00:01 +51: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:103:20)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:01 +52: test/custom_search_parameter_test.dart: a saved SearchParameter indexes every later save by its expression
+00:01 +53: test/custom_search_parameter_test.dart: a saved SearchParameter indexes every later save by its expression
+00:02 +54: test/custom_search_parameter_test.dart: a saved SearchParameter indexes every later save by its expression
+00:02 +55: test/custom_search_parameter_test.dart: a saved SearchParameter indexes every later save by its expression
+00:02 +56: test/custom_search_parameter_test.dart: a saved SearchParameter indexes every later save by its expression
+00:02 +57: test/search_and_or_test.dart: a known positive, so an empty result below means the join
+00:02 +58: test/search_and_or_test.dart: a known positive, so an empty result below means the join
+00:02 +59: test/search_and_or_test.dart: a known positive, so an empty result below means the join
+00:02 +60: test/search_and_or_test.dart: a known positive, so an empty result below means the join
+00:02 +61: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +62: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +63: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +64: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +65: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +66: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +67: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +68: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +69: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +70: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +71: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +72: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +73: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +74: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +75: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +76: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +77: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +78: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +79: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +80: test/reference_targets_test.dart: more ids than one statement holds
+00:02 +81: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +82: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +83: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +84: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +85: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +86: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +87: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +88: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +89: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +90: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +91: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +92: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +93: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +94: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +95: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +96: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +97: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +98: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +99: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +100: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +101: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +102: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +103: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +104: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +105: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +106: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +107: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +108: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +109: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +110: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +111: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +112: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +113: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +114: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +115: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +116: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +117: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +118: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +119: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +120: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +121: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +122: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +123: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +124: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +125: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +126: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +127: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +128: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +129: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +130: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +131: test/reference_targets_test.dart: more ids than one statement holds
+00:03 +132: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +133: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +134: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +135: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +136: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +137: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +138: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +139: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +140: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +141: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +142: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +143: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +144: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +145: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +146: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +147: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +148: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +149: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +150: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +151: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +152: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +153: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +154: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +155: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +156: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +157: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +158: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +159: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +160: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +161: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +162: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +163: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +164: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +165: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +166: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +167: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +168: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +169: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +170: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +171: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +172: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +173: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +174: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +175: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +176: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +177: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +178: test/reference_targets_test.dart: more ids than one statement holds
+00:04 +179: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +180: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +181: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +182: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +183: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +184: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +185: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +186: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +187: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +188: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +189: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +190: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +191: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +192: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +193: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +194: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +195: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +196: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +197: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +198: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +199: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +200: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +201: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +202: test/reference_targets_test.dart: more ids than one statement holds
+00:05 +203: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:05 +204: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:05 +205: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:05 +206: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:05 +207: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:05 +208: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +209: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +210: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +211: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +212: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +213: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +214: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +215: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +216: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +217: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +218: test/search_parameter_indexing_store_test.dart: another connection sees the run while it runs, and how it ended
+00:06 +219: test/wait_for_writers_test.dart: a write waits its whole timeout for a write lock held throughout
+00:06 +220: test/wait_for_writers_test.dart: a write waits its whole timeout for a write lock held throughout
+00:06 +221: test/wait_for_writers_test.dart: a write waits its whole timeout for a write lock held throughout
+00:06 +222: test/wait_for_writers_test.dart: a write waits its whole timeout for a write lock held throughout
+00:07 +223: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +224: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +225: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +226: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +227: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +227: test/search_parameter_two_connections_test.dart: a parameter uploaded through one is searched by the other
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_two_connections_test.dart:25:14)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:07 +228: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +229: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +230: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +231: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:07 +232: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +233: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +234: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +235: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +236: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +237: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +238: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +239: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +240: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +241: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +242: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +243: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +244: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +245: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:08 +246: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +247: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +248: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +249: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +250: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +251: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +252: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +253: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +254: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +255: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +256: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +257: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +258: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +259: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +260: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +261: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +262: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +263: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:09 +264: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +265: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +266: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +267: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +268: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +269: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +270: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +271: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +272: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +273: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +274: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +275: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +276: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +277: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +278: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +279: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +280: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +281: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +282: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:10 +283: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +284: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +285: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +286: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +287: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +288: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +289: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +290: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +291: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +292: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +293: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +294: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +295: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +296: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +297: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +298: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +299: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +300: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +301: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +302: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +303: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +304: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +305: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +306: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +307: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +308: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +309: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:11 +310: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:12 +311: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:12 +311: test/search_parameter_two_connections_test.dart: the other's saves are indexed under it
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_two_connections_test.dart:25:14)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:13 +312: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +313: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +314: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +315: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +316: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +317: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +318: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +319: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +320: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +321: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +322: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+Error in saveResources: Bad state: index failed
+00:13 +323: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +324: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +325: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +326: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +327: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +328: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +329: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +330: test/reindex_live_test.dart: a search during a rebuild answers from a whole index
+00:13 +331: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:13 +332: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +333: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +334: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +335: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +336: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +337: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +338: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +339: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +340: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:14 +341: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:15 +342: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +343: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +344: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +345: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +346: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +347: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +348: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +349: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +350: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +351: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +351: test/search_parameter_two_connections_test.dart: a change and a delete through one reach the other
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_two_connections_test.dart:25:14)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:16 +352: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +353: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +354: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +355: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +356: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +357: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +358: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +359: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +360: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +361: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +362: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +363: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +364: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +365: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +366: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +367: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +368: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +369: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +370: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:16 +371: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +372: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +373: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +374: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +375: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +376: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +377: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +378: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +379: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +380: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +381: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +382: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +383: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +384: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +385: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +386: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +387: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +388: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +389: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +390: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +391: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +392: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +393: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +394: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +395: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +396: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:17 +397: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +398: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +399: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +400: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +401: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +402: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +403: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +404: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +405: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +406: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +407: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +408: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:19 +409: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:20 +410: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:20 +411: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:20 +412: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:21 +413: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:21 +414: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:21 +415: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +416: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +417: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +417: test/search_parameter_two_connections_test.dart: an upload inside a transaction that rolled back changes nothing
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_two_connections_test.dart:25:14)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:22 +418: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +419: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +420: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +421: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +422: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +423: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +424: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +425: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +426: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +427: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +428: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +429: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +430: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +431: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +432: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +433: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:22 +434: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +435: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +436: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +437: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +438: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +439: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +440: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +441: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +442: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +443: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +444: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +445: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +446: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +447: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:23 +448: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +449: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +450: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +451: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +452: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +453: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +454: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +455: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +456: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +457: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:24 +458: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:26 +459: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:26 +459: test/search_parameter_two_connections_test.dart: a first use inside a transaction that rolled back leaves it working
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_two_connections_test.dart:25:14)
+<asynchronous suspension>
+#7      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#8      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:26 +460: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:27 +461: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:28 +462: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:29 +463: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:30 +464: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:30 +465: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +466: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +467: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +468: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +469: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+Error in saveResources: Bad state: index is broken
+00:31 +470: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +470: test/fhir_db_test.dart: (setUpAll)
+Database initialized
+00:31 +470: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:31 +471: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +472: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +473: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +474: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +475: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +476: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +477: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +478: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +479: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +480: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +481: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +482: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +483: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +484: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +485: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +486: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:32 +486: test/fhir_db_test.dart: Encrypted Database: CRUD with cipherSetup()
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.<anonymous closure>.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/fhir_db_test.dart:255:21)
+#7      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#9      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:32 +487: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:36 +488: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:36 +489: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:36 +489: test/fhir_db_test.dart: More Complicated Searching (& Resources)
+Found 10 resources in total of 38 ms
+00:36 +490: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:36 +491: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:37 +492: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:37 +493: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:37 +494: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:38 +495: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+00:40 +496: test/search_parameter_indexing_store_test.dart: a run whose process was killed partway is finished by the next
+child uploaded after 27 s
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:202:20)
+<asynchronous suspension>
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:45 +497: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:45 +497: test/search_parameter_indexing_store_test.dart: two connections never run at once
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:235:15)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:46 +498: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:49 +499: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:49 +499: test/search_parameter_indexing_store_test.dart: a run that went unheard is taken over, and stops before its next write
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:277:18)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:51 +500: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:52 +501: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:52 +501: test/search_parameter_indexing_store_test.dart: a run whose lease was taken over is told so at its next write
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:301:15)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:52 +502: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:52 +502: test/search_parameter_indexing_store_test.dart: another connection's saves go through while a large run swaps in
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:333:22)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:54 +503: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:57 +504: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+00:59 +505: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+01:00 +506: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+01:02 +507: test/date_zone_independence_test.dart: a zone-less date matches the same under every zone
+01:02 +508: test/search_parameter_indexing_store_test.dart: another connection's saves go through while a large run swaps in
+01:02 +509: test/search_parameter_indexing_store_test.dart: another connection's saves go through while a large run swaps in
+01:05 +510: test/search_parameter_indexing_store_test.dart: a run that finds the store locked stays queued and finishes later
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:389:21)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+WARNING (drift): It looks like you've created the database class FhirDb multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      new FhirDb (package:fhir_r4_db/src/fhir_db.dart:14:21)
+#6      main.connect (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:26:16)
+#7      main.<anonymous closure> (file:///home/grey/.cache/claude-tmp/claude-1000/-home-grey-dev-fhir/6dfaf73a-72a4-4fb0-a2b8-5cbce3225fdb/scratchpad/r4wt/packages/fhir_r4_db/test/search_parameter_indexing_store_test.dart:392:23)
+#8      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#9      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#10     Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+01:19 +511: All tests passed!
+exit 0

@@ -234,12 +234,14 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
   /// ([customSearchParameters]). The table and its triggers are created on
   /// first use, as `store_clock` is ([startStoreClock]), so a subclass with
   /// its own [migration] needs no step for them.
-  Future<int> searchParameterGeneration() => _generation.use(() async {
-        final row = await customSelect(
-          'SELECT n FROM $_generationTable WHERE id = 0',
-        ).getSingle();
-        return row.read<int>('n');
-      });
+  Future<int> searchParameterGeneration() => _generation.use(_readGeneration);
+
+  Future<int> _readGeneration() async {
+    final row = await customSelect(
+      'SELECT n FROM $_generationTable WHERE id = 0',
+    ).getSingle();
+    return row.read<int>('n');
+  }
 
   late final _generation = CreatedOnFirstUse(_createGeneration);
 
@@ -570,7 +572,7 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
             await rebuildSearchIndex(includeUploaded: false);
           }
         },
-        beforeOpen: ensurePlannerStatistics,
+        beforeOpen: prepareStore,
       );
 
   /// Schema 13: `resources_history.deleted`, the tombstone flag as its own
@@ -679,8 +681,7 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
   /// used to run under the 1,000 limit too, so it was never the full one
   /// its comment promised.
   ///
-  /// Public because a subclass that overrides [migration] — fhirant does —
-  /// replaces this `beforeOpen` and has to call it from its own.
+  /// Run from [prepareStore], the store's `beforeOpen`.
   Future<void> ensurePlannerStatistics(OpeningDetails details) async {
     await customStatement('PRAGMA analysis_limit=$analysisLimit');
     if (details.hadUpgrade) {
@@ -688,6 +689,46 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
       return;
     }
     await optimizePlannerStatistics(allTables: true);
+  }
+
+  /// What the store does while the database opens, before any caller's
+  /// statement runs: [ensurePlannerStatistics], then the setup it would
+  /// otherwise do at first use: `store_clock` ([startStoreClock]), the
+  /// [searchParameterGeneration] table, the re-index queue
+  /// ([SearchParameterIndexing.createTables]), and the uploaded search
+  /// parameters ([customSearchParameters], which also takes up a re-index
+  /// left unfinished).
+  ///
+  /// Done at first use, a save outside any transaction started the setup,
+  /// a transaction opened before the setup's last statement and awaited
+  /// the same setup, and that statement waited for the transaction:
+  /// neither finished, and every later statement queued behind them
+  /// (fhirant tool/server_hang_2026-12-05: a search and a transaction
+  /// Bundle sent together just after Start froze its server 8 of 8 times;
+  /// `test/setup_at_open_test.dart`). drift runs `beforeOpen` before any
+  /// other statement on the connection is answered. The first-use paths
+  /// stay, for a store opened by a subclass that does not call this.
+  ///
+  /// Each step runs here directly and never awaits a first-use setup a
+  /// caller has already started: that caller's first statement is what
+  /// opened the database, and it waits for this to finish (a save as a
+  /// fresh store's first statement waited forever when this awaited
+  /// [customSearchParameters], measured 2026-12-05).
+  ///
+  /// Public because a subclass that overrides [migration] — fhirant does —
+  /// replaces this `beforeOpen` and has to call it from its own.
+  Future<void> prepareStore(OpeningDetails details) async {
+    await ensurePlannerStatistics(details);
+    await _storeClock.createNow();
+    await _generation.createNow();
+    await searchParameterIndexing.createTables();
+    final generation = await _readGeneration();
+    final registry = await _loadCustomSearchParameters();
+    _loadedGeneration = generation;
+    _customSearchParameters = Future.value(registry);
+    // A re-index another connection queued and did not finish: its process
+    // ended with it. The run is detached and waits for the open to end.
+    searchParameterIndexing.resume();
   }
 
   /// Rows ANALYZE reads per index on the periodic refresh; see
@@ -1289,7 +1330,7 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
   /// sorted or filtered every row of the type without it.
   ///
   /// `IF NOT EXISTS` keeps create and upgrade in step. Public for the same
-  /// reason as [ensurePlannerStatistics]: a subclass with its own
+  /// reason as [prepareStore]: a subclass with its own
   /// [migration] must call it from there.
   Future<void> createValueIndexes() async {
     Future<void> create(String name, String table, String definition) =>

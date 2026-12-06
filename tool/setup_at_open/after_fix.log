@@ -1,0 +1,6 @@
+Running build hooks...Running build hooks...00:00 +0: loading test/setup_at_open_test.dart
+00:00 +0: memory a save and a transaction sent together both finish
+00:00 +1: memory the setup tables exist once the database is open
+00:00 +2: file a save and a transaction sent together both finish
+00:02 +3: file the setup tables exist once the database is open
+00:04 +4: All tests passed!

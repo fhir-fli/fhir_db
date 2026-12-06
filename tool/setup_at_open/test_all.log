@@ -1,0 +1,142 @@
+Running build hooks...Running build hooks...00:00 +0: loading test/version_stamp_test.dart
+00:00 +0: test/version_stamp_test.dart: with a clock that is right, a version is stamped now
+00:00 +1: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +2: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +3: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +4: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +5: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +6: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +7: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +8: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +9: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +10: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +11: test/store_test.dart: create stamps meta and assigns an id when there is none
+00:00 +12: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +13: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +14: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +15: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +16: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +17: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +18: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +19: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +20: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +21: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +22: test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+00:00 +23: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +24: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +25: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +26: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +27: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +28: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +29: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +30: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +31: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +32: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +32: test/version_stamp_test.dart: a store opened before the clock table existed starts at its latest stored time
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/version_stamp_test.dart:106:19)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +33: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +34: test/one_search_path_test.dart: _count=0 is an empty page, in SQL (3.1.1.5.3)
+00:00 +35: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +36: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +37: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +38: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +39: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +40: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +41: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +42: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +43: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +44: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +45: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +46: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +47: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +48: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +49: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +50: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +51: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +52: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +53: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +54: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +55: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +56: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +57: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +58: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +59: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +60: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +61: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +62: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +63: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +64: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +65: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +66: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +67: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:00 +67: test/save_resource_list_test.dart: stores the rows and index rows saveResource stores
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/save_resource_list_test.dart:74:19)
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:25)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:00 +68: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:01 +69: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:01 +70: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+Error in saveResources: Bad state: indexing failed
+00:01 +71: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:01 +72: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:01 +73: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:01 +74: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:02 +75: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:02 +76: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:02 +76: test/version_stamp_test.dart: a store opened before the clock table existed starts at its latest stored time
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/version_stamp_test.dart:116:20)
+<asynchronous suspension>
+#6      Declarer.test.<anonymous closure>.<anonymous closure> (package:test_api/src/backend/declarer.dart:253:15)
+<asynchronous suspension>
+#7      Declarer.test.<anonymous closure> (package:test_api/src/backend/declarer.dart:250:11)
+<asynchronous suspension>
+#8      Invoker._waitForOutstandingCallbacks.<anonymous closure> (package:test_api/src/backend/invoker.dart:318:9)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:02 +77: test/wait_for_writers_test.dart: waits its whole timeout for a write lock held throughout
+00:02 +78: test/setup_at_open_test.dart: file the setup tables exist once the database is open
+00:02 +79: test/setup_at_open_test.dart: file the setup tables exist once the database is open
+00:02 +80: test/setup_at_open_test.dart: file the setup tables exist once the database is open
+00:02 +81: test/setup_at_open_test.dart: file the setup tables exist once the database is open
+00:03 +82: test/setup_at_open_test.dart: file the setup tables exist once the database is open
+00:03 +83: test/rekey_test.dart: rekey keeps the rows, moves the file to the new key
+00:04 +84: test/rekey_test.dart: an empty or short key is refused, the store is untouched
+00:05 +85: test/rekey_test.dart: rekeyWithPassword derives the key from the password and the salt
+00:07 +86: All tests passed!
