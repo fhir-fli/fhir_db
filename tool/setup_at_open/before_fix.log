@@ -1,0 +1,150 @@
+Running build hooks...Running build hooks...00:00 +0: loading test/setup_at_open_test.dart
+00:00 +0: memory a save and a transaction sent together both finish
+00:10 +0 -1: memory a save and a transaction sent together both finish [E]
+  Expected: 'finished'
+    Actual: 'waited 10 s'
+     Which: is different.
+            Expected: finished
+              Actual: waited 10  ...
+                      ^
+             Differ at offset 0
+  
+  package:matcher                    expect
+  test/setup_at_open_test.dart 61:9  main.<fn>.<fn>
+  
+  TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
+  dart:isolate  _RawReceivePort._handleMessage
+  
+00:30 +0 -1: memory the setup tables exist once the database is open
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/setup_at_open_test.dart:41:14)
+<asynchronous suspension>
+#6      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#7      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:30 +0 -2: memory the setup tables exist once the database is open [E]
+  Expected: contains all of [
+              'store_clock',
+              'search_parameter_generation',
+              'search_parameter_indexing',
+              'search_parameter_indexer'
+            ]
+    Actual: MappedListIterable<QueryRow, String>:[
+              'resources',
+              'resources_history',
+              'string_search_parameters',
+              'token_search_parameters',
+              'reference_search_parameters',
+              'date_search_parameters',
+              'number_search_parameters',
+              'quantity_search_parameters',
+              'uri_search_parameters',
+              'composite_search_parameters',
+              'special_search_parameters',
+              'sync_resources',
+              'canonical_resources',
+              'general_storage',
+              'sqlite_sequence',
+              'sqlite_stat1'
+            ]
+     Which: has no match for 'store_clock' at index 0 along with 3 other unmatched
+  
+  package:matcher                    expect
+  test/setup_at_open_test.dart 69:9  main.<fn>.<fn>
+  
+00:30 +0 -2: file a save and a transaction sent together both finish
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/setup_at_open_test.dart:41:14)
+<asynchronous suspension>
+#6      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#7      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+00:41 +0 -3: file a save and a transaction sent together both finish [E]
+  Expected: 'finished'
+    Actual: 'waited 10 s'
+     Which: is different.
+            Expected: finished
+              Actual: waited 10  ...
+                      ^
+             Differ at offset 0
+  
+  package:matcher                    expect
+  test/setup_at_open_test.dart 61:9  main.<fn>.<fn>
+  
+  TimeoutException after 0:00:30.000000: Test timed out after 30 seconds. See https://pub.dev/packages/test#timeouts
+  dart:isolate  _RawReceivePort._handleMessage
+  
+01:00 +0 -3: file the setup tables exist once the database is open
+WARNING (drift): It looks like you've created the database class FhirDb<JsonNode, String> multiple times. When these two databases use the same QueryExecutor, race conditions will occur and might corrupt the database. 
+Try to follow the advice at https://drift.simonbinder.eu/faq/#using-the-database or, if you know what you're doing, set driftRuntimeOptions.dontWarnAboutMultipleDatabases = true
+Here is the stacktrace from when the database was opened a second time:
+#0      GeneratedDatabase._handleInstantiated (package:drift/src/runtime/api/db_base.dart:96:30)
+#1      GeneratedDatabase._whenConstructed (package:drift/src/runtime/api/db_base.dart:73:12)
+#2      new GeneratedDatabase (package:drift/src/runtime/api/db_base.dart:64:5)
+#3      new _$FhirDb (package:fhir_db/src/fhir_db.g.dart:6605:31)
+#4      new FhirDb (package:fhir_db/src/fhir_db.dart)
+#5      main.<anonymous closure>.<anonymous closure> (file:///home/grey/dev/fhir/fhir_db/test/setup_at_open_test.dart:41:14)
+<asynchronous suspension>
+#6      Future._kTrue (dart:async/future.dart:702:3)
+<asynchronous suspension>
+#7      _CustomZone.bindUnaryCallbackGuarded.<anonymous closure> (dart:async/zone.dart:748:12)
+<asynchronous suspension>
+This warning will only appear on debug builds.
+01:02 +0 -4: file the setup tables exist once the database is open [E]
+  Expected: contains all of [
+              'store_clock',
+              'search_parameter_generation',
+              'search_parameter_indexing',
+              'search_parameter_indexer'
+            ]
+    Actual: MappedListIterable<QueryRow, String>:[
+              'resources',
+              'resources_history',
+              'string_search_parameters',
+              'token_search_parameters',
+              'reference_search_parameters',
+              'date_search_parameters',
+              'number_search_parameters',
+              'quantity_search_parameters',
+              'uri_search_parameters',
+              'composite_search_parameters',
+              'special_search_parameters',
+              'sync_resources',
+              'canonical_resources',
+              'general_storage',
+              'sqlite_sequence',
+              'sqlite_stat1'
+            ]
+     Which: has no match for 'store_clock' at index 0 along with 3 other unmatched
+  
+  package:matcher                    expect
+  test/setup_at_open_test.dart 69:9  main.<fn>.<fn>
+  
+01:02 +0 -4: Some tests failed.
+
+Failing tests:
+  test/setup_at_open_test.dart: file a save and a transaction sent together both finish
+  test/setup_at_open_test.dart: file the setup tables exist once the database is open
+  test/setup_at_open_test.dart: memory a save and a transaction sent together both finish
+  test/setup_at_open_test.dart: memory the setup tables exist once the database is open
+
+Consider enabling the flag chain-stack-traces to receive more detailed exceptions.
+For example, 'dart test --chain-stack-traces'.

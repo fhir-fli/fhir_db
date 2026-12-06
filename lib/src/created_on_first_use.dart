@@ -16,6 +16,14 @@ class CreatedOnFirstUse {
   final Future<void> Function() _create;
   Future<void>? _ready;
 
+  /// Creates the table now, in the caller's zone, without waiting on a
+  /// creation another caller started: the store calls it while opening,
+  /// when such a caller is itself waiting for the open to end.
+  Future<void> createNow() async {
+    await _create();
+    _ready = Future.value();
+  }
+
   /// Runs [body] once the table exists.
   Future<T> use<T>(Future<T> Function() body) async {
     await (_ready ??= _create());

@@ -1,5 +1,22 @@
 # fhir_db
 
+## [0.16.5]
+
+- **The store's setup is done while the database opens, so a save and a
+  transaction sent together can no longer wait on each other forever.**
+  The setup (`store_clock`, the search parameter change counter, the
+  re-index queue, the uploaded search parameters) was done at first use.
+  A save outside any transaction started it, a transaction opened before
+  its last statement and awaited the same setup, and that statement
+  waited for the transaction. On a phone, a search and a transaction
+  Bundle sent together just after the server started froze it 8 of 8
+  times (fhirant `tool/server_hang_2026-12-05`). `FhirDb.prepareStore`
+  is the new `beforeOpen`: `ensurePlannerStatistics`, then the setup. **A
+  subclass that overrides `migration` should wire `beforeOpen:
+  prepareStore` in place of `ensurePlannerStatistics`.** Test:
+  `test/setup_at_open_test.dart`, which fails on 0.16.4 (the two writes
+  waited 10 s; the tables were not there after opening).
+
 ## [0.16.4]
 
 - **`close()` no longer waits forever when the background re-index was

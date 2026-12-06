@@ -137,6 +137,10 @@ class SearchParameterIndexing {
 
   late final _tables = CreatedOnFirstUse(_create);
 
+  /// Creates the queue and lease tables if the store has none yet; the
+  /// store calls it while opening ([FhirDb.prepareStore]).
+  Future<void> createTables() => _tables.createNow();
+
   Future<void> _create() async {
     await _db.customStatement(
       'CREATE TABLE IF NOT EXISTS $queueTable ( '
