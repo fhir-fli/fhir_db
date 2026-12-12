@@ -12,8 +12,10 @@
     history over the first version 1, which was lost (found 2026-12-10 in
     review of fhirant PR #168).
   - After a copy kept with `preserveMeta` whose version is not a number
-    ("abc") or is lower than this store's history ("2" after version 3),
-    the edits after it reused 1, 2, ... or 3 and overwrote those versions.
+    ("abc"), the edits after it reused 1, 2, ... and overwrote those
+    versions. After one lower than this store's history ("2" after
+    version 3), the next edit was 3 and overwrote version 3; it is now 4
+    (the copy itself still replaces version 2: see "Not fixed").
   - A delete counted from the current version too, and used the clock
     (a 13-digit number) when that was not a number.
   `saveResource`, `saveResourceList` and `deleteResource` now count past
@@ -28,7 +30,7 @@
   store has already used still replaces that history row when the next
   version moves it there. Tests: the groups "a resource made again after
   a delete" and "the next version counts past history" in
-  `test/store_test.dart`; all 14 fail on 0.16.5.
+  `test/store_test.dart`; all 15 fail on 0.16.5.
 - **A copy kept with `preserveMeta` that carries no `versionId` is given
   the next one.** It was stored under version 1 with no version in its
   meta, so the edit after it was version 1 too, and the edit after that

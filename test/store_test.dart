@@ -392,6 +392,20 @@ void main() {
       expect(last.metaVersionId, '102');
     });
 
+    test('under versionIdAsTime every version is distinct', () async {
+      dao.versionIdAsTime = true;
+      await dao.saveResource(patient('t1', gender: 'male'));
+      await dao.deleteResource('Patient', 't1');
+      await dao.saveResource(patient('t1', gender: 'female'));
+      final kept =
+          await dao.saveResource(unversioned('t1'), preserveMeta: true);
+      expect(kept.metaVersionId, contains('T'));
+      await dao.saveResource(patient('t1'));
+      final all = await versions('t1');
+      expect(all, hasLength(5));
+      expect(all.toSet(), hasLength(5));
+    });
+
     test('saveResourceList, after a copy', () async {
       await dao.saveResourceList([
         patient('c5', gender: 'male'),
