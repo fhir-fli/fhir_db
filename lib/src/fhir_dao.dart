@@ -267,12 +267,10 @@ class FhirDao<R extends FhirNode, T extends Object>
                 mergeTags: mergeTags,
                 now: await attachedDatabase.versionStamp(),
                 asServer: asServer,
-                lastVersion: existingRow == null
-                    ? (await _lastHistoryVersions(
-                        withId.fhirType,
-                        [id],
-                      ))[id]
-                    : null,
+                lastVersion: (await _lastHistoryVersions(
+                  withId.fhirType,
+                  [id],
+                ))[id],
               ),
             );
       // The row, the superseded version's move into history and the index
@@ -346,17 +344,14 @@ class FhirDao<R extends FhirNode, T extends Object>
       final metas = <String, Map<String, dynamic>?>{
         for (final e in stored.entries) e.key: e.value.meta,
       };
-      // Resources with no current row that were deleted count on from
-      // their history (see [_lastHistoryVersions]).
+      // The highest version in each resource's history, which the next
+      // version also counts past (see [_nextMeta]).
       final lastVersions = <String, int>{};
-      final notStored = <String, Set<String>>{};
+      final idsByType = <String, Set<String>>{};
       for (final r in withIds) {
-        final key = '${r.fhirType}/${r.resourceId!}';
-        if (!stored.containsKey(key)) {
-          notStored.putIfAbsent(r.fhirType, () => {}).add(r.resourceId!);
-        }
+        idsByType.putIfAbsent(r.fhirType, () => {}).add(r.resourceId!);
       }
-      for (final MapEntry(key: type, value: ids) in notStored.entries) {
+      for (final MapEntry(key: type, value: ids) in idsByType.entries) {
         final found = await _lastHistoryVersions(type, ids.toList());
         for (final MapEntry(key: id, value: v) in found.entries) {
           lastVersions['$type/$id'] = v;
@@ -379,7 +374,7 @@ class FhirDao<R extends FhirNode, T extends Object>
                   mergeTags: true,
                   now: stamps.current,
                   asServer: asServer,
-                  lastVersion: metas[key] == null ? lastVersions[key] : null,
+                  lastVersion: lastVersions[key],
                 ),
               );
         metas[key] = _metaJsonOf(updated);
@@ -494,14 +489,18 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// submitted ones do not repeat (system+code) kept in front of them.
   /// Everything else of [submitted] (profile, source, extensions) stands.
   ///
-  /// [lastVersion] is the highest numeric version in history, given when
-  /// nothing is stored: a resource made again after a delete counts on from
-  /// it. Meta.versionId's definition, verbatim (read 2026-12-12 in
-  /// hl7.fhir.r4b.core#4.3.0 package/StructureDefinition-Meta.json): "This
-  /// value changes when the resource is created, updated, or deleted." It
-  /// used to count from 0, so the save after a delete was version 1 again
-  /// and the next update overwrote the history row of the first version 2
-  /// (found 2026-12-10 in review of fhirant PR #168).
+  /// The number counts past both the stored version and [lastVersion],
+  /// the highest all-digit version in history. A resource made again after
+  /// a delete has no stored version, and a copy kept with [preserveMeta]
+  /// may carry one that is not a number or is lower than its history's;
+  /// counted from the stored version alone, the next version reused one
+  /// already in history and overwrote that row (history is keyed by type,
+  /// id and version). Meta.versionId's definition, verbatim (read
+  /// 2026-12-12 in hl7.fhir.r4b.core#4.3.0
+  /// package/StructureDefinition-Meta.json): "This value changes when the
+  /// resource is created, updated, or deleted." Found 2026-12-10 in review
+  /// of fhirant PR #168: save, delete, save gave version 1 again and the
+  /// next update overwrote the first version 1.
   Map<String, dynamic> _nextMeta(
     Map<String, dynamic>? submitted,
     Map<String, dynamic>? stored, {
@@ -517,7 +516,7 @@ class FhirDao<R extends FhirNode, T extends Object>
     } else {
       final counted =
           storedVersion == null ? null : int.tryParse(storedVersion);
-      versionId = '${(counted ?? lastVersion ?? 0) + 1}';
+      versionId = '${math.max(counted ?? 0, lastVersion ?? 0) + 1}';
     }
     final meta = <String, dynamic>{
       ...?submitted,
@@ -638,18 +637,17 @@ class FhirDao<R extends FhirNode, T extends Object>
           .getSingleOrNull();
 
   /// The highest all-digit version in history of each of [ids] of
-  /// [resourceType] that has one, keyed by id: what a resource with no
-  /// current row (deleted) counts on from. Versions that are not all digits
-  /// (a copy kept with another server's versions, [versionIdAsTime]) are
-  /// not counted. Ids in chunks of 500.
+  /// [resourceType] that has one, keyed by id: what the next version counts
+  /// past (see [_nextMeta]). Versions that are not all digits (a copy kept
+  /// with another server's versions, [versionIdAsTime]) are not counted.
+  /// Ids in chunks of [maxIdListInSql].
   Future<Map<String, int>> _lastHistoryVersions(
     String resourceType,
     List<String> ids,
   ) async {
     final found = <String, int>{};
-    const chunk = 500;
-    for (var i = 0; i < ids.length; i += chunk) {
-      final slice = ids.sublist(i, math.min(i + chunk, ids.length));
+    for (var i = 0; i < ids.length; i += maxIdListInSql) {
+      final slice = ids.sublist(i, math.min(i + maxIdListInSql, ids.length));
       final placeholders = List.filled(slice.length, '?').join(', ');
       final rows = await customSelect(
         'SELECT id, MAX(CAST(version_id AS INTEGER)) AS v '
@@ -757,10 +755,14 @@ class FhirDao<R extends FhirNode, T extends Object>
       await into(resourcesHistory)
           .insertOnConflictUpdate(_historyRowFrom(existing));
 
-      final nextVersion =
-          currentVersion != null && int.tryParse(currentVersion) != null
-              ? (int.parse(currentVersion) + 1).toString()
-              : DateTime.now().toUtc().millisecondsSinceEpoch.toString();
+      // Past every all-digit version in history, which now holds the one
+      // just moved there, as in [_nextMeta]. It counted from the current
+      // version alone, and used the clock when that was not a number.
+      final highest =
+          (await _lastHistoryVersions(resourceTypeString, [id]))[id] ?? 0;
+      final nextVersion = versionIdAsTime
+          ? DateTime.now().toUtc().millisecondsSinceEpoch.toString()
+          : '${highest + 1}';
       final now = await attachedDatabase.versionStamp();
 
       await into(resourcesHistory).insertOnConflictUpdate(
