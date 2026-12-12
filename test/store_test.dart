@@ -207,6 +207,220 @@ void main() {
     expect(await dao.getResource('Patient', 'p2'), isNull);
   });
 
+  // Meta.versionId's definition, verbatim (read 2026-12-12 in
+  // hl7.fhir.r4b.core#4.3.0 package/StructureDefinition-Meta.json): "This
+  // value changes when the resource is created, updated, or deleted."
+  // A save after a delete has no current row to count from;
+  // it counted from 0, wrote version 1 again, and the next update
+  // overwrote the first version 1 in history.
+  group('a resource made again after a delete', () {
+    test('saveResource counts on from its history', () async {
+      await dao.saveResource(patient('d1', gender: 'male'));
+      await dao.deleteResource('Patient', 'd1');
+      final again = await dao.saveResource(patient('d1', gender: 'female'));
+      expect(again.metaVersionId, '3');
+      await dao.saveResource(patient('d1', gender: 'other'));
+      final history = await dao.getHistory('Patient', 'd1');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      expect(history.map((h) => h.deleted), [false, false, true, false]);
+      final first = await dao.getVersion('Patient', 'd1', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('saveResourceList counts on from its history', () async {
+      await dao.saveResourceList([patient('d2', gender: 'male')]);
+      await dao.deleteResource('Patient', 'd2');
+      final again = await dao.saveResourceList([
+        patient('d2', gender: 'female'),
+        patient('d2', gender: 'other'),
+        patient('d3'),
+      ]);
+      expect(again.map((r) => r.metaVersionId), ['3', '4', '1']);
+      final history = await dao.getHistory('Patient', 'd2');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      final first = await dao.getVersion('Patient', 'd2', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('a second delete takes the next version too', () async {
+      await dao.saveResource(patient('d4'));
+      await dao.deleteResource('Patient', 'd4');
+      await dao.saveResource(patient('d4'));
+      await dao.deleteResource('Patient', 'd4');
+      final history = await dao.getHistory('Patient', 'd4');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      expect(history.map((h) => h.deleted), [true, false, true, false]);
+    });
+  });
+
+  // A copy kept with preserveMeta carries the other server's version,
+  // which may not be a number or may be lower than this store's history.
+  // The next version counted from it alone reused one in history and
+  // overwrote that row.
+  group('the next version counts past history', () {
+    JsonNode copy(String id, String version) => jsonResource({
+          ...patient(id, gender: 'unknown').json,
+          'meta': {
+            'versionId': version,
+            'lastUpdated': '2026-12-01T00:00:00Z',
+          },
+        });
+
+    Future<List<String>> versions(String id) async => [
+          for (final h in await dao.getHistory('Patient', id)) h.versionId,
+        ]..sort();
+
+    test('after a copy whose version is not a number', () async {
+      await dao.saveResource(patient('c1', gender: 'male'));
+      await dao.saveResource(patient('c1', gender: 'female'));
+      await dao.saveResource(copy('c1', 'abc'), preserveMeta: true);
+      await dao.saveResource(patient('c1', gender: 'other'));
+      await dao.saveResource(patient('c1', gender: 'other'));
+      expect(await versions('c1'), ['1', '2', '3', '4', 'abc']);
+      final first = await dao.getVersion('Patient', 'c1', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('after a delete and a copy', () async {
+      await dao.saveResource(patient('c2', gender: 'male'));
+      await dao.deleteResource('Patient', 'c2');
+      await dao.saveResource(copy('c2', 'r9'), preserveMeta: true);
+      await dao.saveResource(patient('c2', gender: 'other'));
+      await dao.saveResource(patient('c2', gender: 'other'));
+      expect(await versions('c2'), ['1', '2', '3', '4', 'r9']);
+      final first = await dao.getVersion('Patient', 'c2', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('after a copy whose version is lower than its history', () async {
+      await dao.saveResource(patient('c6', gender: 'male'));
+      await dao.saveResource(patient('c6', gender: 'female'));
+      await dao.saveResource(patient('c6', gender: 'other'));
+      await dao.saveResource(copy('c6', '2'), preserveMeta: true);
+      final next = await dao.saveResource(patient('c6'));
+      expect(next.metaVersionId, '4');
+      final third = await dao.getVersion('Patient', 'c6', '3');
+      expect(third!.resource!.json['gender'], 'other');
+    });
+
+    test('a history version with digits and letters is not counted', () async {
+      await dao.saveResource(patient('c3'));
+      await dao.saveResource(copy('c3', '20261201T0000'), preserveMeta: true);
+      await dao.saveResource(patient('c3'));
+      final last = await dao.saveResource(patient('c3'));
+      expect(last.metaVersionId, '3');
+    });
+
+    test('a delete after a copy takes the next number, not the clock',
+        () async {
+      await dao.saveResource(patient('c4'));
+      await dao.saveResource(copy('c4', 'abc'), preserveMeta: true);
+      await dao.deleteResource('Patient', 'c4');
+      expect(await versions('c4'), ['1', '2', 'abc']);
+      expect((await dao.getHistory('Patient', 'c4')).first.deleted, isTrue);
+    });
+
+    test('saveResourceList, a copy and a counted version in one batch',
+        () async {
+      for (final g in ['male', 'female', 'other']) {
+        await dao.saveResource(patient('c7', gender: g));
+      }
+      final saved = await dao.saveResourceList(
+        [copy('c7', 'abc'), patient('c7')],
+        preserveMeta: true,
+      );
+      expect(saved.map((r) => r.metaVersionId), ['abc', '4']);
+      await dao.saveResource(patient('c7'));
+      expect(await versions('c7'), ['1', '2', '3', '4', '5', 'abc']);
+      final third = await dao.getVersion('Patient', 'c7', '3');
+      expect(third!.resource!.json['gender'], 'other');
+    });
+
+    test('past a version longer than 64-bit integers, and leading zeros',
+        () async {
+      await dao.saveResource(
+        copy('c8', '99999999999999999999'),
+        preserveMeta: true,
+      );
+      await dao.saveResource(patient('c8'));
+      final last = await dao.saveResource(patient('c8'));
+      expect(last.metaVersionId, '100000000000000000001');
+      await dao.saveResource(copy('c9', '0099'), preserveMeta: true);
+      await dao.saveResource(patient('c9'));
+      expect((await dao.saveResource(patient('c9'))).metaVersionId, '101');
+    });
+
+    JsonNode unversioned(String id) => jsonResource({
+          ...patient(id, gender: 'unknown').json,
+          'meta': {'lastUpdated': '2026-12-01T00:00:00Z'},
+        });
+
+    test('a copy with no version is given the next one', () async {
+      for (final g in ['male', 'female', 'other']) {
+        await dao.saveResource(patient('u1', gender: g));
+      }
+      final kept =
+          await dao.saveResource(unversioned('u1'), preserveMeta: true);
+      expect(kept.metaVersionId, '4');
+      expect(kept.metaLastUpdated, DateTime.utc(2026, 12));
+      await dao.saveResource(patient('u1'));
+      await dao.saveResource(patient('u1'));
+      expect(await versions('u1'), ['1', '2', '3', '4', '5', '6']);
+      final first = await dao.getVersion('Patient', 'u1', '1');
+      expect(first!.resource!.json['gender'], 'male');
+      final copied = await dao.getVersion('Patient', 'u1', '4');
+      expect(copied!.resource!.json['gender'], 'unknown');
+    });
+
+    test('saveResourceList, a copy with no version then edits', () async {
+      final saved = await dao.saveResourceList(
+        [unversioned('u2'), patient('u2'), patient('u2')],
+        preserveMeta: true,
+      );
+      expect(saved.map((r) => r.metaVersionId), ['1', '2', '3']);
+      expect(await versions('u2'), ['1', '2', '3']);
+      final copied = await dao.getVersion('Patient', 'u2', '1');
+      expect(copied!.resource!.json['gender'], 'unknown');
+    });
+
+    test('leading zeros are dropped before versions are compared', () async {
+      await dao.saveResource(copy('z1', '0099'), preserveMeta: true);
+      await dao.saveResource(patient('z1'));
+      await dao.saveResource(patient('z1'));
+      await dao.saveResource(copy('z1', 'abc'), preserveMeta: true);
+      final last = await dao.saveResource(patient('z1'));
+      expect(last.metaVersionId, '102');
+    });
+
+    test('under versionIdAsTime every version is distinct', () async {
+      dao.versionIdAsTime = true;
+      await dao.saveResource(patient('t1', gender: 'male'));
+      await dao.deleteResource('Patient', 't1');
+      await dao.saveResource(patient('t1', gender: 'female'));
+      final kept =
+          await dao.saveResource(unversioned('t1'), preserveMeta: true);
+      expect(kept.metaVersionId, contains('T'));
+      await dao.saveResource(patient('t1'));
+      final all = await versions('t1');
+      expect(all, hasLength(5));
+      expect(all.toSet(), hasLength(5));
+    });
+
+    test('saveResourceList, after a copy', () async {
+      await dao.saveResourceList([
+        patient('c5', gender: 'male'),
+        patient('c5', gender: 'female'),
+      ]);
+      await dao.saveResource(copy('c5', 'abc'), preserveMeta: true);
+      final saved = await dao.saveResourceList([
+        patient('c5', gender: 'other'),
+        patient('c5', gender: 'other'),
+      ]);
+      expect(saved.map((r) => r.metaVersionId), ['3', '4']);
+      expect(await versions('c5'), ['1', '2', '3', '4', 'abc']);
+    });
+  });
+
   test(
       'search: token, string (words and :exact), date, reference, '
       'quantity, uri, _id, _lastUpdated', () async {

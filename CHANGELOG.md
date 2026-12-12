@@ -1,5 +1,43 @@
 # fhir_db
 
+## [0.16.6]
+
+- **A new version never reuses a version number already in the
+  resource's history, so history keeps every version.** The next number
+  was counted from the current version alone. History rows are keyed by
+  type, id and version, so whenever that number was already in history
+  the row was overwritten:
+  - After a delete there is no current version, so the next save was
+    version 1 again, and the update after it moved that version 1 into
+    history over the first version 1, which was lost (found 2026-12-10 in
+    review of fhirant PR #168).
+  - After a copy kept with `preserveMeta` whose version is not a number
+    ("abc"), the edits after it reused 1, 2, ... and overwrote those
+    versions. After one lower than this store's history ("2" after
+    version 3), the next edit was 3 and overwrote version 3; it is now 4
+    (the copy itself still replaces version 2: see "Not fixed").
+  - A delete counted from the current version too, and used the clock
+    (a 13-digit number) when that was not a number.
+  `saveResource`, `saveResourceList` and `deleteResource` now count past
+  both the current version and the highest all-digit version in history,
+  including the history rows a `saveResourceList` batch writes itself (a
+  kept copy and an edit of one resource in one batch), and as whole
+  numbers of any length (0.16.5 read a 20-digit version as no number and
+  started again at 1). Versions with anything but digits are not
+  counted (`versionIdAsTime` timestamps, other servers' ids); under
+  `versionIdAsTime` a delete still takes the clock. **Not fixed:** a copy kept with `preserveMeta` keeps
+  the other server's version as given, so a copy carrying a number this
+  store has already used still replaces that history row when the next
+  version moves it there. Tests: the groups "a resource made again after
+  a delete" and "the next version counts past history" in
+  `test/store_test.dart`; all 15 fail on 0.16.5.
+- **A copy kept with `preserveMeta` that carries no `versionId` is given
+  the next one.** It was stored under version 1 with no version in its
+  meta, so the edit after it was version 1 too, and the edit after that
+  moved it into history over the copy, or over this store's own version
+  1.
+- `FhirModel.fromJsonText` and `toJsonText` carry `@override`.
+
 ## [0.16.5]
 
 - **The store's setup is done while the database opens, so a save and a
