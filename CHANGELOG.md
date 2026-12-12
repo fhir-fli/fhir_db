@@ -17,7 +17,11 @@
   - A delete counted from the current version too, and used the clock
     (a 13-digit number) when that was not a number.
   `saveResource`, `saveResourceList` and `deleteResource` now count past
-  both the current version and the highest all-digit version in history.
+  both the current version and the highest all-digit version in history,
+  including the history rows a `saveResourceList` batch writes itself (a
+  kept copy and an edit of one resource in one batch), and as whole
+  numbers of any length (a 20-digit version used to cap at SQLite's
+  largest integer and wrap to a negative one).
   Versions with anything but digits are not counted (`versionIdAsTime`
   timestamps, other servers' ids); under `versionIdAsTime` a delete still
   takes the clock. **Not fixed:** a copy kept with `preserveMeta` keeps
@@ -25,7 +29,7 @@
   store has already used still replaces that history row when the next
   version moves it there. Tests: the groups "a resource made again after
   a delete" and "the next version counts past history" in
-  `test/store_test.dart`; all 9 fail on 0.16.5.
+  `test/store_test.dart`; all 11 fail on 0.16.5.
 - `FhirModel.fromJsonText` and `toJsonText` carry `@override`.
 
 ## [0.16.5]

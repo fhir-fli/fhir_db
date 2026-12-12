@@ -346,7 +346,7 @@ class FhirDao<R extends FhirNode, T extends Object>
       };
       // The highest version in each resource's history, which the next
       // version also counts past (see [_nextMeta]).
-      final lastVersions = <String, int>{};
+      final lastVersions = <String, BigInt>{};
       final idsByType = <String, Set<String>>{};
       for (final r in withIds) {
         idsByType.putIfAbsent(r.fhirType, () => {}).add(r.resourceId!);
@@ -383,8 +383,9 @@ class FhirDao<R extends FhirNode, T extends Object>
         // the resource appears in the batch, the batch's own previous
         // version after that.
         final previous = stored.remove(key)?.history;
+        ResourcesHistoryCompanion? moved;
         if (previous != null) {
-          historyRows.add(previous);
+          moved = previous;
         } else {
           final earlier = currentRows.lastWhere(
             (c) =>
@@ -392,7 +393,18 @@ class FhirDao<R extends FhirNode, T extends Object>
                 c.id.value == resource.resourceId,
             orElse: () => const ResourcesCompanion(),
           );
-          if (earlier.id.present) historyRows.add(_historyRowOf(earlier));
+          if (earlier.id.present) moved = _historyRowOf(earlier);
+        }
+        if (moved != null) {
+          historyRows.add(moved);
+          // The batch's own history rows count too: a kept copy ("abc")
+          // then a counted version of one resource in one batch gave
+          // the counted one the number the stored version still had.
+          final number = _versionNumber(moved.versionId.value);
+          final last = lastVersions[key];
+          if (number != null && (last == null || number > last)) {
+            lastVersions[key] = number;
+          }
         }
         currentRows.add(_currentRowFor(updated));
       }
@@ -507,16 +519,16 @@ class FhirDao<R extends FhirNode, T extends Object>
     required bool mergeTags,
     required DateTime now,
     bool asServer = false,
-    int? lastVersion,
+    BigInt? lastVersion,
   }) {
     final storedVersion = stored?['versionId'] as String?;
     final String versionId;
     if (versionIdAsTime) {
       versionId = now.toIso8601String().replaceAll(':', '.');
     } else {
-      final counted =
-          storedVersion == null ? null : int.tryParse(storedVersion);
-      versionId = '${math.max(counted ?? 0, lastVersion ?? 0) + 1}';
+      final counted = _versionNumber(storedVersion) ?? BigInt.zero;
+      final last = lastVersion ?? BigInt.zero;
+      versionId = '${(counted > last ? counted : last) + BigInt.one}';
     }
     final meta = <String, dynamic>{
       ...?submitted,
@@ -641,16 +653,22 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// past (see [_nextMeta]). Versions that are not all digits (a copy kept
   /// with another server's versions, [versionIdAsTime]) are not counted.
   /// Ids in chunks of [maxIdListInSql].
-  Future<Map<String, int>> _lastHistoryVersions(
+  ///
+  /// Compared as text, length first (leading zeros dropped), so a version
+  /// past SQLite's 64-bit integers is still the highest: CAST capped one
+  /// of 20 digits at 9223372036854775807, and one more than that wrapped
+  /// to a negative number already in use.
+  Future<Map<String, BigInt>> _lastHistoryVersions(
     String resourceType,
     List<String> ids,
   ) async {
-    final found = <String, int>{};
+    final found = <String, BigInt>{};
     for (var i = 0; i < ids.length; i += maxIdListInSql) {
       final slice = ids.sublist(i, math.min(i + maxIdListInSql, ids.length));
       final placeholders = List.filled(slice.length, '?').join(', ');
       final rows = await customSelect(
-        'SELECT id, MAX(CAST(version_id AS INTEGER)) AS v '
+        "SELECT id, MAX(printf('%010d', length(ltrim(version_id, '0'))) "
+        "|| ltrim(version_id, '0')) AS v "
         'FROM resources_history WHERE resource_type = ? '
         'AND id IN ($placeholders) '
         "AND version_id <> '' AND version_id NOT GLOB '*[^0-9]*' "
@@ -662,11 +680,19 @@ class FhirDao<R extends FhirNode, T extends Object>
         readsFrom: {resourcesHistory},
       ).get();
       for (final row in rows) {
-        found[row.read<String>('id')] = row.read<int>('v');
+        final digits = row.read<String>('v').substring(10);
+        found[row.read<String>('id')] =
+            digits.isEmpty ? BigInt.zero : BigInt.parse(digits);
       }
     }
     return found;
   }
+
+  /// [version] as a number when it is all digits, else null.
+  static BigInt? _versionNumber(String? version) =>
+      version == null || !RegExp(r'^[0-9]+$').hasMatch(version)
+          ? null
+          : BigInt.parse(version);
 
   /// The stored current row of each of [resourcesList] that already
   /// exists, keyed `Type/id`: its `meta` (so the next version counts from
@@ -759,10 +785,11 @@ class FhirDao<R extends FhirNode, T extends Object>
       // just moved there, as in [_nextMeta]. It counted from the current
       // version alone, and used the clock when that was not a number.
       final highest =
-          (await _lastHistoryVersions(resourceTypeString, [id]))[id] ?? 0;
+          (await _lastHistoryVersions(resourceTypeString, [id]))[id] ??
+              BigInt.zero;
       final nextVersion = versionIdAsTime
           ? DateTime.now().toUtc().millisecondsSinceEpoch.toString()
-          : '${highest + 1}';
+          : '${highest + BigInt.one}';
       final now = await attachedDatabase.versionStamp();
 
       await into(resourcesHistory).insertOnConflictUpdate(
