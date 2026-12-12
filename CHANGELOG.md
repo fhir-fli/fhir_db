@@ -1,5 +1,21 @@
 # fhir_db
 
+## [0.16.6]
+
+- **A resource saved again after it was deleted continues its version
+  numbers, so its history keeps every version.** The next version was
+  counted from the current row, and a deleted resource has none, so the
+  save after a delete was version 1 again. History rows are keyed by
+  type, id and version, so the next update moved that version 1 into
+  history over the first version 1, which was lost; the tombstone and
+  the new current version then both said version 2 (found 2026-12-10 in
+  review of fhirant PR #168). `saveResource` and
+  `saveResourceList` now count on from the highest all-digit version in
+  history when nothing is stored: that sequence is versions 1 to 4.
+  Tests: the group "a resource made again after a delete" in
+  `test/store_test.dart`, which fails on 0.16.5.
+- `FhirModel.fromJsonText` and `toJsonText` carry `@override`.
+
 ## [0.16.5]
 
 - **The store's setup is done while the database opens, so a save and a

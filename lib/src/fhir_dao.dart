@@ -267,6 +267,12 @@ class FhirDao<R extends FhirNode, T extends Object>
                 mergeTags: mergeTags,
                 now: await attachedDatabase.versionStamp(),
                 asServer: asServer,
+                lastVersion: existingRow == null
+                    ? (await _lastHistoryVersions(
+                        withId.fhirType,
+                        [id],
+                      ))[id]
+                    : null,
               ),
             );
       // The row, the superseded version's move into history and the index
@@ -340,6 +346,22 @@ class FhirDao<R extends FhirNode, T extends Object>
       final metas = <String, Map<String, dynamic>?>{
         for (final e in stored.entries) e.key: e.value.meta,
       };
+      // Resources with no current row that were deleted count on from
+      // their history (see [_lastHistoryVersions]).
+      final lastVersions = <String, int>{};
+      final notStored = <String, Set<String>>{};
+      for (final r in withIds) {
+        final key = '${r.fhirType}/${r.resourceId!}';
+        if (!stored.containsKey(key)) {
+          notStored.putIfAbsent(r.fhirType, () => {}).add(r.resourceId!);
+        }
+      }
+      for (final MapEntry(key: type, value: ids) in notStored.entries) {
+        final found = await _lastHistoryVersions(type, ids.toList());
+        for (final MapEntry(key: id, value: v) in found.entries) {
+          lastVersions['$type/$id'] = v;
+        }
+      }
       final currentRows = <ResourcesCompanion>[];
       final historyRows = <ResourcesHistoryCompanion>[];
       final stamps =
@@ -357,6 +379,7 @@ class FhirDao<R extends FhirNode, T extends Object>
                   mergeTags: true,
                   now: stamps.current,
                   asServer: asServer,
+                  lastVersion: metas[key] == null ? lastVersions[key] : null,
                 ),
               );
         metas[key] = _metaJsonOf(updated);
@@ -470,12 +493,22 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// and, with [mergeTags], the stored `tag` and `security` codings the
   /// submitted ones do not repeat (system+code) kept in front of them.
   /// Everything else of [submitted] (profile, source, extensions) stands.
+  ///
+  /// [lastVersion] is the highest numeric version in history, given when
+  /// nothing is stored: a resource made again after a delete counts on from
+  /// it. Meta.versionId's definition, verbatim (read 2026-12-12 in
+  /// hl7.fhir.r4b.core#4.3.0 package/StructureDefinition-Meta.json): "This
+  /// value changes when the resource is created, updated, or deleted." It
+  /// used to count from 0, so the save after a delete was version 1 again
+  /// and the next update overwrote the history row of the first version 2
+  /// (found 2026-12-10 in review of fhirant PR #168).
   Map<String, dynamic> _nextMeta(
     Map<String, dynamic>? submitted,
     Map<String, dynamic>? stored, {
     required bool mergeTags,
     required DateTime now,
     bool asServer = false,
+    int? lastVersion,
   }) {
     final storedVersion = stored?['versionId'] as String?;
     final String versionId;
@@ -484,7 +517,7 @@ class FhirDao<R extends FhirNode, T extends Object>
     } else {
       final counted =
           storedVersion == null ? null : int.tryParse(storedVersion);
-      versionId = '${(counted ?? 0) + 1}';
+      versionId = '${(counted ?? lastVersion ?? 0) + 1}';
     }
     final meta = <String, dynamic>{
       ...?submitted,
@@ -603,6 +636,39 @@ class FhirDao<R extends FhirNode, T extends Object>
                   tbl.id.equals(id),
             ))
           .getSingleOrNull();
+
+  /// The highest all-digit version in history of each of [ids] of
+  /// [resourceType] that has one, keyed by id: what a resource with no
+  /// current row (deleted) counts on from. Versions that are not all digits
+  /// (a copy kept with another server's versions, [versionIdAsTime]) are
+  /// not counted. Ids in chunks of 500.
+  Future<Map<String, int>> _lastHistoryVersions(
+    String resourceType,
+    List<String> ids,
+  ) async {
+    final found = <String, int>{};
+    const chunk = 500;
+    for (var i = 0; i < ids.length; i += chunk) {
+      final slice = ids.sublist(i, math.min(i + chunk, ids.length));
+      final placeholders = List.filled(slice.length, '?').join(', ');
+      final rows = await customSelect(
+        'SELECT id, MAX(CAST(version_id AS INTEGER)) AS v '
+        'FROM resources_history WHERE resource_type = ? '
+        'AND id IN ($placeholders) '
+        "AND version_id <> '' AND version_id NOT GLOB '*[^0-9]*' "
+        'GROUP BY id',
+        variables: [
+          Variable<String>(resourceType),
+          for (final id in slice) Variable<String>(id),
+        ],
+        readsFrom: {resourcesHistory},
+      ).get();
+      for (final row in rows) {
+        found[row.read<String>('id')] = row.read<int>('v');
+      }
+    }
+    return found;
+  }
 
   /// The stored current row of each of [resourcesList] that already
   /// exists, keyed `Type/id`: its `meta` (so the next version counts from

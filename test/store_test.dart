@@ -207,6 +207,51 @@ void main() {
     expect(await dao.getResource('Patient', 'p2'), isNull);
   });
 
+  // Meta.versionId's definition, verbatim (read 2026-12-12 in
+  // hl7.fhir.r4b.core#4.3.0 package/StructureDefinition-Meta.json): "This value changes when the resource is created, updated, or
+  // deleted." A save after a delete has no current row to count from;
+  // it counted from 0, wrote version 1 again, and the next update
+  // overwrote the history row of the first version 2.
+  group('a resource made again after a delete', () {
+    test('saveResource counts on from its history', () async {
+      await dao.saveResource(patient('d1', gender: 'male'));
+      await dao.deleteResource('Patient', 'd1');
+      final again = await dao.saveResource(patient('d1', gender: 'female'));
+      expect(again.metaVersionId, '3');
+      await dao.saveResource(patient('d1', gender: 'other'));
+      final history = await dao.getHistory('Patient', 'd1');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      expect(history.map((h) => h.deleted), [false, false, true, false]);
+      final first = await dao.getVersion('Patient', 'd1', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('saveResourceList counts on from its history', () async {
+      await dao.saveResourceList([patient('d2', gender: 'male')]);
+      await dao.deleteResource('Patient', 'd2');
+      final again = await dao.saveResourceList([
+        patient('d2', gender: 'female'),
+        patient('d2', gender: 'other'),
+        patient('d3'),
+      ]);
+      expect(again.map((r) => r.metaVersionId), ['3', '4', '1']);
+      final history = await dao.getHistory('Patient', 'd2');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      final first = await dao.getVersion('Patient', 'd2', '1');
+      expect(first!.resource!.json['gender'], 'male');
+    });
+
+    test('a second delete takes the next version too', () async {
+      await dao.saveResource(patient('d4'));
+      await dao.deleteResource('Patient', 'd4');
+      await dao.saveResource(patient('d4'));
+      await dao.deleteResource('Patient', 'd4');
+      final history = await dao.getHistory('Patient', 'd4');
+      expect(history.map((h) => h.versionId), ['4', '3', '2', '1']);
+      expect(history.map((h) => h.deleted), [true, false, true, false]);
+    });
+  });
+
   test(
       'search: token, string (words and :exact), date, reference, '
       'quantity, uri, _id, _lastUpdated', () async {
