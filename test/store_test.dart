@@ -350,6 +350,48 @@ void main() {
       expect((await dao.saveResource(patient('c9'))).metaVersionId, '101');
     });
 
+    JsonNode unversioned(String id) => jsonResource({
+          ...patient(id, gender: 'unknown').json,
+          'meta': {'lastUpdated': '2026-12-01T00:00:00Z'},
+        });
+
+    test('a copy with no version is given the next one', () async {
+      for (final g in ['male', 'female', 'other']) {
+        await dao.saveResource(patient('u1', gender: g));
+      }
+      final kept =
+          await dao.saveResource(unversioned('u1'), preserveMeta: true);
+      expect(kept.metaVersionId, '4');
+      expect(kept.metaLastUpdated, DateTime.utc(2026, 12));
+      await dao.saveResource(patient('u1'));
+      await dao.saveResource(patient('u1'));
+      expect(await versions('u1'), ['1', '2', '3', '4', '5', '6']);
+      final first = await dao.getVersion('Patient', 'u1', '1');
+      expect(first!.resource!.json['gender'], 'male');
+      final copied = await dao.getVersion('Patient', 'u1', '4');
+      expect(copied!.resource!.json['gender'], 'unknown');
+    });
+
+    test('saveResourceList, a copy with no version then edits', () async {
+      final saved = await dao.saveResourceList(
+        [unversioned('u2'), patient('u2'), patient('u2')],
+        preserveMeta: true,
+      );
+      expect(saved.map((r) => r.metaVersionId), ['1', '2', '3']);
+      expect(await versions('u2'), ['1', '2', '3']);
+      final copied = await dao.getVersion('Patient', 'u2', '1');
+      expect(copied!.resource!.json['gender'], 'unknown');
+    });
+
+    test('leading zeros are dropped before versions are compared', () async {
+      await dao.saveResource(copy('z1', '0099'), preserveMeta: true);
+      await dao.saveResource(patient('z1'));
+      await dao.saveResource(patient('z1'));
+      await dao.saveResource(copy('z1', 'abc'), preserveMeta: true);
+      final last = await dao.saveResource(patient('z1'));
+      expect(last.metaVersionId, '102');
+    });
+
     test('saveResourceList, after a copy', () async {
       await dao.saveResourceList([
         patient('c5', gender: 'male'),

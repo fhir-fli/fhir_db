@@ -20,16 +20,20 @@
   both the current version and the highest all-digit version in history,
   including the history rows a `saveResourceList` batch writes itself (a
   kept copy and an edit of one resource in one batch), and as whole
-  numbers of any length (a 20-digit version used to cap at SQLite's
-  largest integer and wrap to a negative one).
-  Versions with anything but digits are not counted (`versionIdAsTime`
-  timestamps, other servers' ids); under `versionIdAsTime` a delete still
-  takes the clock. **Not fixed:** a copy kept with `preserveMeta` keeps
+  numbers of any length (0.16.5 read a 20-digit version as no number and
+  started again at 1). Versions with anything but digits are not
+  counted (`versionIdAsTime` timestamps, other servers' ids); under
+  `versionIdAsTime` a delete still takes the clock. **Not fixed:** a copy kept with `preserveMeta` keeps
   the other server's version as given, so a copy carrying a number this
   store has already used still replaces that history row when the next
   version moves it there. Tests: the groups "a resource made again after
   a delete" and "the next version counts past history" in
-  `test/store_test.dart`; all 11 fail on 0.16.5.
+  `test/store_test.dart`; all 14 fail on 0.16.5.
+- **A copy kept with `preserveMeta` that carries no `versionId` is given
+  the next one.** It was stored under version 1 with no version in its
+  meta, so the edit after it was version 1 too, and the edit after that
+  moved it into history over the copy, or over this store's own version
+  1.
 - `FhirModel.fromJsonText` and `toJsonText` carry `@override`.
 
 ## [0.16.5]
