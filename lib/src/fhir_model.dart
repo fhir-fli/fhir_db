@@ -30,12 +30,10 @@ abstract class FhirModel<R extends FhirNode, T extends Object>
 
   /// Parses a resource from its JSON text, as the store keeps it.
   /// [ResourceModel.fromJson] takes the decoded map.
-  @override
   R fromJsonText(String json);
 
   /// The JSON text of [resource], as the store keeps it.
   /// [ResourceModel.toJson] gives the map.
-  @override
   String toJsonText(R resource);
 
   /// Any element of the model as JSON (a Meta, a Period, a Timing): the
