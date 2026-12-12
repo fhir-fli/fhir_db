@@ -36,7 +36,6 @@
   meta, so the edit after it was version 1 too, and the edit after that
   moved it into history over the copy, or over this store's own version
   1.
-- `FhirModel.fromJsonText` and `toJsonText` carry `@override`.
 
 ## [0.16.5]
 
