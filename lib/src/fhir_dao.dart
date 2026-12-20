@@ -800,10 +800,16 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// [ifMatchVersion] as for [saveResource]: a mismatch is a
   /// [VersionConflict] and nothing is written. Returns false, and writes no
   /// tombstone, when there is nothing to delete.
+  ///
+  /// [tombstoneMeta] goes into the tombstone's meta, as a caller's meta
+  /// goes into any version it saves (an extension, a source); the store
+  /// sets versionId and lastUpdated and adds the DELETED tag over it.
+  /// [HistoryEntry.meta] reads it back.
   Future<bool> deleteResource(
     T resourceType,
     String id, {
     String? ifMatchVersion,
+    Map<String, dynamic>? tombstoneMeta,
   }) async {
     final resourceTypeString = resourceType.toString();
     await _ready();
@@ -841,9 +847,11 @@ class FhirDao<R extends FhirNode, T extends Object>
               'resourceType': resourceTypeString,
               'id': id,
               'meta': {
+                ...?tombstoneMeta,
                 'versionId': nextVersion,
                 'lastUpdated': now.toIso8601String(),
                 'tag': [
+                  ...?(tombstoneMeta?['tag'] as List?),
                   {'system': HistoryEntry.deletedTagSystem, 'code': 'DELETED'},
                 ],
               },
@@ -4976,6 +4984,7 @@ class HistoryEntry<R extends FhirNode> {
     required this.lastUpdated,
     required this.deleted,
     required this.resource,
+    this.meta,
   });
 
   /// Reads one `resources_history` row. A tombstone is the row's own
@@ -4997,7 +5006,17 @@ class HistoryEntry<R extends FhirNode> {
           DateTime.fromMillisecondsSinceEpoch(row.lastUpdated, isUtc: true),
       deleted: deleted,
       resource: deleted ? null : model.fromJsonText(row.resource),
+      meta: deleted ? _tombstoneMeta(row.resource) : null,
     );
+  }
+
+  static Map<String, dynamic>? _tombstoneMeta(String json) {
+    try {
+      final meta = (jsonDecode(json) as Map<String, dynamic>)['meta'];
+      return meta is Map<String, dynamic> ? meta : null;
+    } on FormatException {
+      return null;
+    }
   }
 
   /// The system of the tag a tombstone carries.
@@ -5021,4 +5040,10 @@ class HistoryEntry<R extends FhirNode> {
 
   /// The resource at this version; null when [deleted].
   final R? resource;
+
+  /// A tombstone's meta, as the delete wrote it
+  /// ([FhirDao.deleteResource]'s tombstoneMeta, with its versionId,
+  /// lastUpdated and DELETED tag); null for any other version, whose meta
+  /// is the [resource]'s own.
+  final Map<String, dynamic>? meta;
 }

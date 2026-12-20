@@ -1,5 +1,15 @@
 # fhir_db
 
+## [0.16.7]
+
+- **A delete can keep facts in its tombstone's meta, and history reads
+  them back.** `deleteResource` takes `tombstoneMeta` (an extension, a
+  source), as a save keeps a caller's meta; the store still sets
+  versionId and lastUpdated and adds the DELETED tag. `HistoryEntry.meta`
+  is a tombstone's meta (null for any other version, whose meta is its
+  resource's). For fhirant, which records when and by whom each version,
+  a delete included, was first saved on the phone it came from.
+
 ## [0.16.6]
 
 - **A new version never reuses a version number already in the
