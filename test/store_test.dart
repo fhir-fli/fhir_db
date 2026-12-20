@@ -213,6 +213,47 @@ void main() {
   // A save after a delete has no current row to count from;
   // it counted from 0, wrote version 1 again, and the next update
   // overwrote the first version 1 in history.
+  // A store that copies other stores' records keeps facts about each
+  // delete (who made it, when it was made where it was first made) in the
+  // tombstone's meta, as it does in any other version's meta.
+  test('a delete keeps the meta it is given, and history reads it back',
+      () async {
+    await dao.saveResource(patient('t1'));
+    final ext = [
+      {'url': 'urn:example:saved-at', 'valueInstant': '2026-12-19T10:05:00Z'},
+    ];
+    expect(
+      await dao.deleteResource(
+        'Patient',
+        't1',
+        tombstoneMeta: {
+          'extension': ext,
+          'source': 'urn:example:phone',
+          // Set by the store, whatever is given.
+          'versionId': '99',
+          'lastUpdated': '2000-01-01T00:00:00Z',
+        },
+      ),
+      isTrue,
+    );
+    final tomb = (await dao.getHistory('Patient', 't1')).first;
+    expect(tomb.deleted, isTrue);
+    expect(tomb.versionId, '2');
+    expect(tomb.meta!['extension'], ext);
+    expect(tomb.meta!['source'], 'urn:example:phone');
+    expect(tomb.meta!['versionId'], '2');
+    expect(tomb.meta!['lastUpdated'], isNot('2000-01-01T00:00:00Z'));
+    expect(
+      [for (final t in tomb.meta!['tag'] as List) (t as Map)['code']],
+      ['DELETED'],
+    );
+  });
+
+  test('a version that is not a delete has no tombstone meta', () async {
+    await dao.saveResource(patient('t2'));
+    expect((await dao.getHistory('Patient', 't2')).single.meta, isNull);
+  });
+
   group('a resource made again after a delete', () {
     test('saveResource counts on from its history', () async {
       await dao.saveResource(patient('d1', gender: 'male'));
