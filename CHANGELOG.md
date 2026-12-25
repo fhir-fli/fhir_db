@@ -1,5 +1,16 @@
 # fhir_db
 
+## [0.16.8]
+
+- **Requires fhir_path 0.16.0.** Its host interface made
+  `conformsToProfile` and `resolveValueSet` async. The indexing host
+  answered false to every `conformsTo()`, which says a resource fails a
+  profile nobody checked; it now answers null (profile not found), which
+  FHIRPath makes an error before R5 and empty from R5. No search
+  parameter in the R4B or R5 base specification calls the `conformsTo()`
+  function (R5's Device and DeviceDefinition ones read an element of that
+  name).
+
 ## [0.16.7]
 
 - **A delete can keep facts in its tombstone's meta, and history reads

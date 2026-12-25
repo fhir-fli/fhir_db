@@ -468,20 +468,24 @@ class IndexHostServices implements IEvaluationContext {
   ) =>
       throw UnsupportedError('no host functions while indexing: $functionName');
 
+  /// No profiles while indexing, so none is ever found: null, which
+  /// fhir_path reports as an error before R5 and as empty from R5 (FHIRPath
+  /// conformsTo()). Never false, which would say the resource fails a
+  /// profile nobody checked.
   @override
-  bool conformsToProfile(
+  Future<bool?> conformsToProfile(
     FHIRPathEngine engine,
-    Object appContext,
+    Object? appContext,
     FhirNode item,
     String url,
-  ) =>
-      false;
+  ) async =>
+      null;
 
   @override
-  FhirNode? resolveValueSet(
+  Future<FhirNode?> resolveValueSet(
     FHIRPathEngine engine,
     Object? appContext,
     String url,
-  ) =>
+  ) async =>
       null;
 }
