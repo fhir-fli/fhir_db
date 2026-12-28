@@ -115,6 +115,27 @@ void main() {
     expect(at.single.resource!.metaVersionId, '2');
   });
 
+  test("an entry's time is its meta.lastUpdated, and _at it gives that entry",
+      () async {
+    await clockAtMillisecondStart();
+    for (var n = 1; n <= 11; n++) {
+      await dao.saveResource(patient(n));
+    }
+    await dao.deleteResource('Patient', 'a');
+    final history = await dao.getHistory('Patient', 'a');
+    expect(history, hasLength(12));
+    for (final e in history) {
+      final inMeta = e.deleted
+          ? DateTime.parse(e.meta!['lastUpdated'] as String)
+          : e.resource!.metaLastUpdated!;
+      expect(e.lastUpdated, inMeta, reason: 'version ${e.versionId}');
+      final at = await dao.getHistory('Patient', 'a', at: e.lastUpdated);
+      expect(versions(at), versions([e]), reason: 'version ${e.versionId}');
+    }
+    // Twelve different times, though the column holds one millisecond.
+    expect({for (final e in history) e.lastUpdated}, hasLength(12));
+  });
+
   test('the schema-16 step adds the column to a store without it', () async {
     await db.customStatement('ALTER TABLE resources DROP COLUMN stamp');
     await db.customStatement('ALTER TABLE resources_history DROP COLUMN stamp');

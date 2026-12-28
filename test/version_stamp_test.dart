@@ -72,9 +72,8 @@ void main() {
 
     final history = await dao.getHistory('Patient', 'a');
     final tombstone = history.firstWhere((e) => e.deleted);
-    // The history column holds milliseconds, so the microsecond after the
-    // last stamp reads as the same instant: not before it is what `_since`
-    // ("at or after") needs.
+    // The tombstone is stamped the microsecond after the last stamp: not
+    // before it is what `_since` ("at or after") needs.
     expect(tombstone.lastUpdated.isBefore(ahead), isFalse);
   });
 
