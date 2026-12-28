@@ -736,7 +736,7 @@ void main() {
     );
   });
 
-  test('the schema is at version 15 and the index rebuild runs', () async {
+  test('the schema is at version 16 and the index rebuild runs', () async {
     await dao.saveResource(patient('a'));
     await db.rebuildSearchIndex();
     expect(
@@ -746,6 +746,6 @@ void main() {
       ['a'],
     );
     final version = await db.customSelect('PRAGMA user_version').getSingle();
-    expect(version.read<int>('user_version'), 15);
+    expect(version.read<int>('user_version'), 16);
   });
 }

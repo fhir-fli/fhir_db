@@ -32,6 +32,13 @@ class $ResourcesTable extends Resources
   late final GeneratedColumn<int> lastUpdated = GeneratedColumn<int>(
       'last_updated', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _stampMeta = const VerificationMeta('stamp');
+  @override
+  late final GeneratedColumn<int> stamp = GeneratedColumn<int>(
+      'stamp', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _versionIdMeta =
       const VerificationMeta('versionId');
   @override
@@ -42,7 +49,7 @@ class $ResourcesTable extends Resources
       defaultValue: const Constant('1'));
   @override
   List<GeneratedColumn> get $columns =>
-      [resourceType, id, resource, lastUpdated, versionId];
+      [resourceType, id, resource, lastUpdated, stamp, versionId];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -80,6 +87,10 @@ class $ResourcesTable extends Resources
     } else if (isInserting) {
       context.missing(_lastUpdatedMeta);
     }
+    if (data.containsKey('stamp')) {
+      context.handle(
+          _stampMeta, stamp.isAcceptableOrUnknown(data['stamp']!, _stampMeta));
+    }
     if (data.containsKey('version_id')) {
       context.handle(_versionIdMeta,
           versionId.isAcceptableOrUnknown(data['version_id']!, _versionIdMeta));
@@ -101,6 +112,8 @@ class $ResourcesTable extends Resources
           .read(DriftSqlType.string, data['${effectivePrefix}resource'])!,
       lastUpdated: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}last_updated'])!,
+      stamp: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}stamp'])!,
       versionId: attachedDatabase.typeMapping
           .read(DriftSqlType.string, data['${effectivePrefix}version_id'])!,
     );
@@ -125,6 +138,17 @@ class Resource extends DataClass implements Insertable<Resource> {
   /// When this version was last updated
   final int lastUpdated;
 
+  /// When this version was saved, in microseconds since 1970 UTC: the same
+  /// instant as `meta.lastUpdated`, kept whole. `last_updated` holds only
+  /// the millisecond, and a store's clock gives versions one microsecond
+  /// apart (FhirDb.versionStamps), so up to 1000 versions of one record can
+  /// share a millisecond. History is ordered by this column inside a
+  /// millisecond. Ordering by version id there put version 9 above version
+  /// 10, because version ids are text. R4B http.html §3.1.0.12, read
+  /// 2026-12-28: history is "sorted with oldest versions last". Schema 16;
+  /// 0 only before the schema-16 step fills it.
+  final int stamp;
+
   /// `meta.versionId` of the current version, as a column (schema 14), so
   /// history can be answered from this table and `resources_history`
   /// together: the current version lives here only, history holds the
@@ -137,6 +161,7 @@ class Resource extends DataClass implements Insertable<Resource> {
       required this.id,
       required this.resource,
       required this.lastUpdated,
+      required this.stamp,
       required this.versionId});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -145,6 +170,7 @@ class Resource extends DataClass implements Insertable<Resource> {
     map['id'] = Variable<String>(id);
     map['resource'] = Variable<String>(resource);
     map['last_updated'] = Variable<int>(lastUpdated);
+    map['stamp'] = Variable<int>(stamp);
     map['version_id'] = Variable<String>(versionId);
     return map;
   }
@@ -155,6 +181,7 @@ class Resource extends DataClass implements Insertable<Resource> {
       id: Value(id),
       resource: Value(resource),
       lastUpdated: Value(lastUpdated),
+      stamp: Value(stamp),
       versionId: Value(versionId),
     );
   }
@@ -167,6 +194,7 @@ class Resource extends DataClass implements Insertable<Resource> {
       id: serializer.fromJson<String>(json['id']),
       resource: serializer.fromJson<String>(json['resource']),
       lastUpdated: serializer.fromJson<int>(json['lastUpdated']),
+      stamp: serializer.fromJson<int>(json['stamp']),
       versionId: serializer.fromJson<String>(json['versionId']),
     );
   }
@@ -178,6 +206,7 @@ class Resource extends DataClass implements Insertable<Resource> {
       'id': serializer.toJson<String>(id),
       'resource': serializer.toJson<String>(resource),
       'lastUpdated': serializer.toJson<int>(lastUpdated),
+      'stamp': serializer.toJson<int>(stamp),
       'versionId': serializer.toJson<String>(versionId),
     };
   }
@@ -187,12 +216,14 @@ class Resource extends DataClass implements Insertable<Resource> {
           String? id,
           String? resource,
           int? lastUpdated,
+          int? stamp,
           String? versionId}) =>
       Resource(
         resourceType: resourceType ?? this.resourceType,
         id: id ?? this.id,
         resource: resource ?? this.resource,
         lastUpdated: lastUpdated ?? this.lastUpdated,
+        stamp: stamp ?? this.stamp,
         versionId: versionId ?? this.versionId,
       );
   Resource copyWithCompanion(ResourcesCompanion data) {
@@ -204,6 +235,7 @@ class Resource extends DataClass implements Insertable<Resource> {
       resource: data.resource.present ? data.resource.value : this.resource,
       lastUpdated:
           data.lastUpdated.present ? data.lastUpdated.value : this.lastUpdated,
+      stamp: data.stamp.present ? data.stamp.value : this.stamp,
       versionId: data.versionId.present ? data.versionId.value : this.versionId,
     );
   }
@@ -215,6 +247,7 @@ class Resource extends DataClass implements Insertable<Resource> {
           ..write('id: $id, ')
           ..write('resource: $resource, ')
           ..write('lastUpdated: $lastUpdated, ')
+          ..write('stamp: $stamp, ')
           ..write('versionId: $versionId')
           ..write(')'))
         .toString();
@@ -222,7 +255,7 @@ class Resource extends DataClass implements Insertable<Resource> {
 
   @override
   int get hashCode =>
-      Object.hash(resourceType, id, resource, lastUpdated, versionId);
+      Object.hash(resourceType, id, resource, lastUpdated, stamp, versionId);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -231,6 +264,7 @@ class Resource extends DataClass implements Insertable<Resource> {
           other.id == this.id &&
           other.resource == this.resource &&
           other.lastUpdated == this.lastUpdated &&
+          other.stamp == this.stamp &&
           other.versionId == this.versionId);
 }
 
@@ -239,6 +273,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
   final Value<String> id;
   final Value<String> resource;
   final Value<int> lastUpdated;
+  final Value<int> stamp;
   final Value<String> versionId;
   final Value<int> rowid;
   const ResourcesCompanion({
@@ -246,6 +281,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
     this.id = const Value.absent(),
     this.resource = const Value.absent(),
     this.lastUpdated = const Value.absent(),
+    this.stamp = const Value.absent(),
     this.versionId = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -254,6 +290,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
     required String id,
     required String resource,
     required int lastUpdated,
+    this.stamp = const Value.absent(),
     this.versionId = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : resourceType = Value(resourceType),
@@ -265,6 +302,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
     Expression<String>? id,
     Expression<String>? resource,
     Expression<int>? lastUpdated,
+    Expression<int>? stamp,
     Expression<String>? versionId,
     Expression<int>? rowid,
   }) {
@@ -273,6 +311,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
       if (id != null) 'id': id,
       if (resource != null) 'resource': resource,
       if (lastUpdated != null) 'last_updated': lastUpdated,
+      if (stamp != null) 'stamp': stamp,
       if (versionId != null) 'version_id': versionId,
       if (rowid != null) 'rowid': rowid,
     });
@@ -283,6 +322,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
       Value<String>? id,
       Value<String>? resource,
       Value<int>? lastUpdated,
+      Value<int>? stamp,
       Value<String>? versionId,
       Value<int>? rowid}) {
     return ResourcesCompanion(
@@ -290,6 +330,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
       id: id ?? this.id,
       resource: resource ?? this.resource,
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      stamp: stamp ?? this.stamp,
       versionId: versionId ?? this.versionId,
       rowid: rowid ?? this.rowid,
     );
@@ -310,6 +351,9 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
     if (lastUpdated.present) {
       map['last_updated'] = Variable<int>(lastUpdated.value);
     }
+    if (stamp.present) {
+      map['stamp'] = Variable<int>(stamp.value);
+    }
     if (versionId.present) {
       map['version_id'] = Variable<String>(versionId.value);
     }
@@ -326,6 +370,7 @@ class ResourcesCompanion extends UpdateCompanion<Resource> {
           ..write('id: $id, ')
           ..write('resource: $resource, ')
           ..write('lastUpdated: $lastUpdated, ')
+          ..write('stamp: $stamp, ')
           ..write('versionId: $versionId, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -368,6 +413,13 @@ class $ResourcesHistoryTable extends ResourcesHistory
   late final GeneratedColumn<int> lastUpdated = GeneratedColumn<int>(
       'last_updated', aliasedName, false,
       type: DriftSqlType.int, requiredDuringInsert: true);
+  static const VerificationMeta _stampMeta = const VerificationMeta('stamp');
+  @override
+  late final GeneratedColumn<int> stamp = GeneratedColumn<int>(
+      'stamp', aliasedName, false,
+      type: DriftSqlType.int,
+      requiredDuringInsert: false,
+      defaultValue: const Constant(0));
   static const VerificationMeta _deletedMeta =
       const VerificationMeta('deleted');
   @override
@@ -380,7 +432,7 @@ class $ResourcesHistoryTable extends ResourcesHistory
       defaultValue: const Constant(false));
   @override
   List<GeneratedColumn> get $columns =>
-      [resourceType, id, versionId, resource, lastUpdated, deleted];
+      [resourceType, id, versionId, resource, lastUpdated, stamp, deleted];
   @override
   String get aliasedName => _alias ?? actualTableName;
   @override
@@ -425,6 +477,10 @@ class $ResourcesHistoryTable extends ResourcesHistory
     } else if (isInserting) {
       context.missing(_lastUpdatedMeta);
     }
+    if (data.containsKey('stamp')) {
+      context.handle(
+          _stampMeta, stamp.isAcceptableOrUnknown(data['stamp']!, _stampMeta));
+    }
     if (data.containsKey('deleted')) {
       context.handle(_deletedMeta,
           deleted.isAcceptableOrUnknown(data['deleted']!, _deletedMeta));
@@ -448,6 +504,8 @@ class $ResourcesHistoryTable extends ResourcesHistory
           .read(DriftSqlType.string, data['${effectivePrefix}resource'])!,
       lastUpdated: attachedDatabase.typeMapping
           .read(DriftSqlType.int, data['${effectivePrefix}last_updated'])!,
+      stamp: attachedDatabase.typeMapping
+          .read(DriftSqlType.int, data['${effectivePrefix}stamp'])!,
       deleted: attachedDatabase.typeMapping
           .read(DriftSqlType.bool, data['${effectivePrefix}deleted'])!,
     );
@@ -476,6 +534,17 @@ class ResourcesHistoryData extends DataClass
   /// When this version was last updated
   final int lastUpdated;
 
+  /// When this version was saved, in microseconds since 1970 UTC: the same
+  /// instant as `meta.lastUpdated`, kept whole. `last_updated` holds only
+  /// the millisecond, and a store's clock gives versions one microsecond
+  /// apart (FhirDb.versionStamps), so up to 1000 versions of one record can
+  /// share a millisecond. History is ordered by this column inside a
+  /// millisecond. Ordering by version id there put version 9 above version
+  /// 10, because version ids are text. R4B http.html §3.1.0.12, read
+  /// 2026-12-28: history is "sorted with oldest versions last". Schema 16;
+  /// 0 only before the schema-16 step fills it.
+  final int stamp;
+
   /// True for the tombstone a delete writes; false for a version of the
   /// resource. Its own column (schema 13): a tombstone used to be told
   /// apart by a `meta.tag` in the JSON, which is a client-writable field, so
@@ -488,6 +557,7 @@ class ResourcesHistoryData extends DataClass
       required this.versionId,
       required this.resource,
       required this.lastUpdated,
+      required this.stamp,
       required this.deleted});
   @override
   Map<String, Expression> toColumns(bool nullToAbsent) {
@@ -497,6 +567,7 @@ class ResourcesHistoryData extends DataClass
     map['version_id'] = Variable<String>(versionId);
     map['resource'] = Variable<String>(resource);
     map['last_updated'] = Variable<int>(lastUpdated);
+    map['stamp'] = Variable<int>(stamp);
     map['deleted'] = Variable<bool>(deleted);
     return map;
   }
@@ -508,6 +579,7 @@ class ResourcesHistoryData extends DataClass
       versionId: Value(versionId),
       resource: Value(resource),
       lastUpdated: Value(lastUpdated),
+      stamp: Value(stamp),
       deleted: Value(deleted),
     );
   }
@@ -521,6 +593,7 @@ class ResourcesHistoryData extends DataClass
       versionId: serializer.fromJson<String>(json['versionId']),
       resource: serializer.fromJson<String>(json['resource']),
       lastUpdated: serializer.fromJson<int>(json['lastUpdated']),
+      stamp: serializer.fromJson<int>(json['stamp']),
       deleted: serializer.fromJson<bool>(json['deleted']),
     );
   }
@@ -533,6 +606,7 @@ class ResourcesHistoryData extends DataClass
       'versionId': serializer.toJson<String>(versionId),
       'resource': serializer.toJson<String>(resource),
       'lastUpdated': serializer.toJson<int>(lastUpdated),
+      'stamp': serializer.toJson<int>(stamp),
       'deleted': serializer.toJson<bool>(deleted),
     };
   }
@@ -543,6 +617,7 @@ class ResourcesHistoryData extends DataClass
           String? versionId,
           String? resource,
           int? lastUpdated,
+          int? stamp,
           bool? deleted}) =>
       ResourcesHistoryData(
         resourceType: resourceType ?? this.resourceType,
@@ -550,6 +625,7 @@ class ResourcesHistoryData extends DataClass
         versionId: versionId ?? this.versionId,
         resource: resource ?? this.resource,
         lastUpdated: lastUpdated ?? this.lastUpdated,
+        stamp: stamp ?? this.stamp,
         deleted: deleted ?? this.deleted,
       );
   ResourcesHistoryData copyWithCompanion(ResourcesHistoryCompanion data) {
@@ -562,6 +638,7 @@ class ResourcesHistoryData extends DataClass
       resource: data.resource.present ? data.resource.value : this.resource,
       lastUpdated:
           data.lastUpdated.present ? data.lastUpdated.value : this.lastUpdated,
+      stamp: data.stamp.present ? data.stamp.value : this.stamp,
       deleted: data.deleted.present ? data.deleted.value : this.deleted,
     );
   }
@@ -574,14 +651,15 @@ class ResourcesHistoryData extends DataClass
           ..write('versionId: $versionId, ')
           ..write('resource: $resource, ')
           ..write('lastUpdated: $lastUpdated, ')
+          ..write('stamp: $stamp, ')
           ..write('deleted: $deleted')
           ..write(')'))
         .toString();
   }
 
   @override
-  int get hashCode =>
-      Object.hash(resourceType, id, versionId, resource, lastUpdated, deleted);
+  int get hashCode => Object.hash(
+      resourceType, id, versionId, resource, lastUpdated, stamp, deleted);
   @override
   bool operator ==(Object other) =>
       identical(this, other) ||
@@ -591,6 +669,7 @@ class ResourcesHistoryData extends DataClass
           other.versionId == this.versionId &&
           other.resource == this.resource &&
           other.lastUpdated == this.lastUpdated &&
+          other.stamp == this.stamp &&
           other.deleted == this.deleted);
 }
 
@@ -600,6 +679,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
   final Value<String> versionId;
   final Value<String> resource;
   final Value<int> lastUpdated;
+  final Value<int> stamp;
   final Value<bool> deleted;
   final Value<int> rowid;
   const ResourcesHistoryCompanion({
@@ -608,6 +688,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
     this.versionId = const Value.absent(),
     this.resource = const Value.absent(),
     this.lastUpdated = const Value.absent(),
+    this.stamp = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
   });
@@ -617,6 +698,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
     required String versionId,
     required String resource,
     required int lastUpdated,
+    this.stamp = const Value.absent(),
     this.deleted = const Value.absent(),
     this.rowid = const Value.absent(),
   })  : resourceType = Value(resourceType),
@@ -630,6 +712,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
     Expression<String>? versionId,
     Expression<String>? resource,
     Expression<int>? lastUpdated,
+    Expression<int>? stamp,
     Expression<bool>? deleted,
     Expression<int>? rowid,
   }) {
@@ -639,6 +722,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
       if (versionId != null) 'version_id': versionId,
       if (resource != null) 'resource': resource,
       if (lastUpdated != null) 'last_updated': lastUpdated,
+      if (stamp != null) 'stamp': stamp,
       if (deleted != null) 'deleted': deleted,
       if (rowid != null) 'rowid': rowid,
     });
@@ -650,6 +734,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
       Value<String>? versionId,
       Value<String>? resource,
       Value<int>? lastUpdated,
+      Value<int>? stamp,
       Value<bool>? deleted,
       Value<int>? rowid}) {
     return ResourcesHistoryCompanion(
@@ -658,6 +743,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
       versionId: versionId ?? this.versionId,
       resource: resource ?? this.resource,
       lastUpdated: lastUpdated ?? this.lastUpdated,
+      stamp: stamp ?? this.stamp,
       deleted: deleted ?? this.deleted,
       rowid: rowid ?? this.rowid,
     );
@@ -681,6 +767,9 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
     if (lastUpdated.present) {
       map['last_updated'] = Variable<int>(lastUpdated.value);
     }
+    if (stamp.present) {
+      map['stamp'] = Variable<int>(stamp.value);
+    }
     if (deleted.present) {
       map['deleted'] = Variable<bool>(deleted.value);
     }
@@ -698,6 +787,7 @@ class ResourcesHistoryCompanion extends UpdateCompanion<ResourcesHistoryData> {
           ..write('versionId: $versionId, ')
           ..write('resource: $resource, ')
           ..write('lastUpdated: $lastUpdated, ')
+          ..write('stamp: $stamp, ')
           ..write('deleted: $deleted, ')
           ..write('rowid: $rowid')
           ..write(')'))
@@ -6656,6 +6746,7 @@ typedef $$ResourcesTableCreateCompanionBuilder = ResourcesCompanion Function({
   required String id,
   required String resource,
   required int lastUpdated,
+  Value<int> stamp,
   Value<String> versionId,
   Value<int> rowid,
 });
@@ -6664,6 +6755,7 @@ typedef $$ResourcesTableUpdateCompanionBuilder = ResourcesCompanion Function({
   Value<String> id,
   Value<String> resource,
   Value<int> lastUpdated,
+  Value<int> stamp,
   Value<String> versionId,
   Value<int> rowid,
 });
@@ -6688,6 +6780,9 @@ class $$ResourcesTableFilterComposer
 
   ColumnFilters<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get stamp => $composableBuilder(
+      column: $table.stamp, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<String> get versionId => $composableBuilder(
       column: $table.versionId, builder: (column) => ColumnFilters(column));
@@ -6715,6 +6810,9 @@ class $$ResourcesTableOrderingComposer
   ColumnOrderings<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get stamp => $composableBuilder(
+      column: $table.stamp, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<String> get versionId => $composableBuilder(
       column: $table.versionId, builder: (column) => ColumnOrderings(column));
 }
@@ -6739,6 +6837,9 @@ class $$ResourcesTableAnnotationComposer
 
   GeneratedColumn<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => column);
+
+  GeneratedColumn<int> get stamp =>
+      $composableBuilder(column: $table.stamp, builder: (column) => column);
 
   GeneratedColumn<String> get versionId =>
       $composableBuilder(column: $table.versionId, builder: (column) => column);
@@ -6771,6 +6872,7 @@ class $$ResourcesTableTableManager extends RootTableManager<
             Value<String> id = const Value.absent(),
             Value<String> resource = const Value.absent(),
             Value<int> lastUpdated = const Value.absent(),
+            Value<int> stamp = const Value.absent(),
             Value<String> versionId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -6779,6 +6881,7 @@ class $$ResourcesTableTableManager extends RootTableManager<
             id: id,
             resource: resource,
             lastUpdated: lastUpdated,
+            stamp: stamp,
             versionId: versionId,
             rowid: rowid,
           ),
@@ -6787,6 +6890,7 @@ class $$ResourcesTableTableManager extends RootTableManager<
             required String id,
             required String resource,
             required int lastUpdated,
+            Value<int> stamp = const Value.absent(),
             Value<String> versionId = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -6795,6 +6899,7 @@ class $$ResourcesTableTableManager extends RootTableManager<
             id: id,
             resource: resource,
             lastUpdated: lastUpdated,
+            stamp: stamp,
             versionId: versionId,
             rowid: rowid,
           ),
@@ -6828,6 +6933,7 @@ typedef $$ResourcesHistoryTableCreateCompanionBuilder
   required String versionId,
   required String resource,
   required int lastUpdated,
+  Value<int> stamp,
   Value<bool> deleted,
   Value<int> rowid,
 });
@@ -6838,6 +6944,7 @@ typedef $$ResourcesHistoryTableUpdateCompanionBuilder
   Value<String> versionId,
   Value<String> resource,
   Value<int> lastUpdated,
+  Value<int> stamp,
   Value<bool> deleted,
   Value<int> rowid,
 });
@@ -6865,6 +6972,9 @@ class $$ResourcesHistoryTableFilterComposer
 
   ColumnFilters<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => ColumnFilters(column));
+
+  ColumnFilters<int> get stamp => $composableBuilder(
+      column: $table.stamp, builder: (column) => ColumnFilters(column));
 
   ColumnFilters<bool> get deleted => $composableBuilder(
       column: $table.deleted, builder: (column) => ColumnFilters(column));
@@ -6895,6 +7005,9 @@ class $$ResourcesHistoryTableOrderingComposer
   ColumnOrderings<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => ColumnOrderings(column));
 
+  ColumnOrderings<int> get stamp => $composableBuilder(
+      column: $table.stamp, builder: (column) => ColumnOrderings(column));
+
   ColumnOrderings<bool> get deleted => $composableBuilder(
       column: $table.deleted, builder: (column) => ColumnOrderings(column));
 }
@@ -6922,6 +7035,9 @@ class $$ResourcesHistoryTableAnnotationComposer
 
   GeneratedColumn<int> get lastUpdated => $composableBuilder(
       column: $table.lastUpdated, builder: (column) => column);
+
+  GeneratedColumn<int> get stamp =>
+      $composableBuilder(column: $table.stamp, builder: (column) => column);
 
   GeneratedColumn<bool> get deleted =>
       $composableBuilder(column: $table.deleted, builder: (column) => column);
@@ -6958,6 +7074,7 @@ class $$ResourcesHistoryTableTableManager extends RootTableManager<
             Value<String> versionId = const Value.absent(),
             Value<String> resource = const Value.absent(),
             Value<int> lastUpdated = const Value.absent(),
+            Value<int> stamp = const Value.absent(),
             Value<bool> deleted = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -6967,6 +7084,7 @@ class $$ResourcesHistoryTableTableManager extends RootTableManager<
             versionId: versionId,
             resource: resource,
             lastUpdated: lastUpdated,
+            stamp: stamp,
             deleted: deleted,
             rowid: rowid,
           ),
@@ -6976,6 +7094,7 @@ class $$ResourcesHistoryTableTableManager extends RootTableManager<
             required String versionId,
             required String resource,
             required int lastUpdated,
+            Value<int> stamp = const Value.absent(),
             Value<bool> deleted = const Value.absent(),
             Value<int> rowid = const Value.absent(),
           }) =>
@@ -6985,6 +7104,7 @@ class $$ResourcesHistoryTableTableManager extends RootTableManager<
             versionId: versionId,
             resource: resource,
             lastUpdated: lastUpdated,
+            stamp: stamp,
             deleted: deleted,
             rowid: rowid,
           ),

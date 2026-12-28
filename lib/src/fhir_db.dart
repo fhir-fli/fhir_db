@@ -345,7 +345,7 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
   }
 
   @override
-  int get schemaVersion => 15;
+  int get schemaVersion => 16;
 
   @override
   MigrationStrategy get migration => MigrationStrategy(
@@ -571,6 +571,9 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
             // data is rebuilt, never left stale.
             await rebuildSearchIndex(includeUploaded: false);
           }
+          if (from < 16) {
+            await addVersionStampColumn();
+          }
         },
         beforeOpen: prepareStore,
       );
@@ -599,6 +602,51 @@ class FhirDb<R extends FhirNode, T extends Object> extends _$FhirDb {
       r"AND json_extract(t.value, '$.system') = "
       "'http://terminology.hl7.org/CodeSystem/v3-ObservationValue')",
     );
+  }
+
+  /// Schema 16: `stamp`, each version's save time in microseconds, on
+  /// `resources` and `resources_history`, filled from the `meta.lastUpdated`
+  /// each version carries (written to the microsecond by [versionStamps]).
+  /// History is ordered by it within a millisecond; see `Resources.stamp`.
+  /// A version with no readable `meta.lastUpdated` gets its millisecond.
+  /// Public, as [addHistoryDeletedColumn], for a subclass with its own
+  /// [migration]; guarded, so it is safe to run twice.
+  Future<void> addVersionStampColumn() async {
+    for (final table in const ['resources', 'resources_history']) {
+      final columns = await customSelect('PRAGMA table_info($table)').get();
+      if (!columns.any((c) => c.read<String>('name') == 'stamp')) {
+        await customStatement(
+          'ALTER TABLE $table ADD COLUMN stamp INTEGER NOT NULL DEFAULT 0',
+        );
+      }
+      const page = 1000;
+      var after = -1;
+      while (true) {
+        final rows = await customSelect(
+          'SELECT rowid, last_updated, '
+          r"json_extract(resource, '$.meta.lastUpdated') AS written "
+          'FROM $table WHERE rowid > ? ORDER BY rowid LIMIT $page',
+          variables: [Variable.withInt(after)],
+        ).get();
+        if (rows.isEmpty) break;
+        after = rows.last.read<int>('rowid');
+        for (final row in rows) {
+          final written = row.readNullable<String>('written');
+          final parsed = written == null ? null : DateTime.tryParse(written);
+          final millis = row.read<int>('last_updated');
+          // Keep the microseconds only when they name the stored
+          // millisecond; otherwise the stored millisecond wins.
+          final stamp =
+              parsed != null && parsed.millisecondsSinceEpoch == millis
+                  ? parsed.microsecondsSinceEpoch
+                  : millis * 1000;
+          await customStatement(
+            'UPDATE $table SET stamp = ? WHERE rowid = ?',
+            [stamp, row.read<int>('rowid')],
+          );
+        }
+      }
+    }
   }
 
   /// Schema 14: the current version of a resource is stored once, in
