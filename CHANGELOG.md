@@ -1,5 +1,13 @@
 # fhir_db
 
+## [0.17.1]
+
+- **`HistoryEntry.lastUpdated` is the version's save time to the
+  microsecond**, the instant its `meta.lastUpdated` holds. It was that
+  instant cut to the millisecond, and since 0.17.0 `_at` cuts at the
+  microsecond: `_at` an entry's own time gave the version before it, or
+  nothing for a first version.
+
 ## [0.17.0]
 
 - **Breaking for a subclass that reads history rows with its own SQL:** the

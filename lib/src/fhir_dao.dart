@@ -5011,8 +5011,14 @@ class HistoryEntry<R extends FhirNode> {
       resourceType: row.resourceType,
       id: row.id,
       versionId: row.versionId,
-      lastUpdated:
-          DateTime.fromMillisecondsSinceEpoch(row.lastUpdated, isUtc: true),
+      // The stamp is the instant `meta.lastUpdated` holds. `last_updated`
+      // is that instant cut to the millisecond, and `_at` cuts at the
+      // microsecond: read back as `_at`, the cut time is before the
+      // version was saved. 0 is the column's default, on a row some other
+      // SQL wrote without it.
+      lastUpdated: row.stamp != 0
+          ? DateTime.fromMicrosecondsSinceEpoch(row.stamp, isUtc: true)
+          : DateTime.fromMillisecondsSinceEpoch(row.lastUpdated, isUtc: true),
       deleted: deleted,
       resource: deleted ? null : model.fromJsonText(row.resource),
       meta: deleted ? _tombstoneMeta(row.resource) : null,
@@ -5041,7 +5047,9 @@ class HistoryEntry<R extends FhirNode> {
   /// The version this row is.
   final String versionId;
 
-  /// When this version was written.
+  /// When this version was written, to the microsecond: the instant its
+  /// `meta.lastUpdated` holds (the row's `stamp`), so `_at` this time gives
+  /// this version.
   final DateTime lastUpdated;
 
   /// True for the tombstone a delete wrote.
