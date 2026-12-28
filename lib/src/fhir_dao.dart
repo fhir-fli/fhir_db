@@ -1004,7 +1004,9 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// used. Variables: [_versionsVariables].
   String _versionsSql({DateTime? since, DateTime? at}) {
     final time = at != null
-        ? 'AND last_updated <= ? '
+        // To the microsecond: a version saved later in the millisecond [at]
+        // names was not yet current at [at].
+        ? 'AND stamp <= ? '
         : since != null
             // R4B http.html §3.1.0.12 (read 2026-11-19): `_since` is "Only
             // include resource versions that were created at or after the
@@ -1027,12 +1029,14 @@ class FhirDao<R extends FhirNode, T extends Object>
     DateTime? since,
     DateTime? at,
   ) {
-    final time = at ?? since;
     return [
       for (var half = 0; half < 2; half++) ...[
         Variable.withString(resourceType),
         Variable.withString(id),
-        if (time != null) Variable.withInt(time.millisecondsSinceEpoch),
+        if (at != null)
+          Variable.withInt(at.microsecondsSinceEpoch)
+        else if (since != null)
+          Variable.withInt(since.millisecondsSinceEpoch),
       ],
     ];
   }

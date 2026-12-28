@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:drift/native.dart';
 import 'package:fhir_db/fhir_db.dart';
 import 'package:test/test.dart';
@@ -50,12 +52,9 @@ void main() {
     expect(now.single.resource!.metaVersionId, '12');
   });
 
-  List<String?> versions(List<HistoryEntry<JsonNode>> history) => [
+  List<String> versions(List<HistoryEntry<JsonNode>> history) => [
         for (final e in history)
-          if (e.deleted)
-            'deleted ${e.versionId}'
-          else
-            e.resource!.metaVersionId,
+          if (e.deleted) 'deleted ${e.versionId}' else e.versionId,
       ];
 
   test('one batch writing twelve versions lists them newest first', () async {
@@ -99,5 +98,79 @@ void main() {
         )
         .getSingle();
     expect(zero.read<int>('c'), 0);
+  });
+
+  test('_at cuts at the microsecond', () async {
+    await clockAtMillisecondStart();
+    for (var n = 1; n <= 3; n++) {
+      await dao.saveResource(patient(n));
+    }
+    final stamps = [
+      for (final e in await dao.getHistory('Patient', 'a'))
+        e.resource!.metaLastUpdated!,
+    ];
+    // Version 2's own microsecond: version 3, a microsecond later in the
+    // same millisecond, was not yet saved.
+    final at = await dao.getHistory('Patient', 'a', at: stamps[1]);
+    expect(at.single.resource!.metaVersionId, '2');
+  });
+
+  test('the schema-16 step adds the column to a store without it', () async {
+    await db.customStatement('ALTER TABLE resources DROP COLUMN stamp');
+    await db.customStatement('ALTER TABLE resources_history DROP COLUMN stamp');
+    Future<void> row(
+      String table,
+      String version,
+      int millis,
+      String? lastUpdated,
+    ) =>
+        db.customStatement(
+          'INSERT INTO $table (resource_type, id, version_id, resource, '
+          'last_updated${table == 'resources' ? '' : ', deleted'}) '
+          'VALUES (?, ?, ?, ?, ?${table == 'resources' ? '' : ', 0'})',
+          [
+            'Patient',
+            'b',
+            version,
+            jsonEncode({
+              'resourceType': 'Patient',
+              'id': 'b',
+              if (lastUpdated != null)
+                'meta': {'versionId': version, 'lastUpdated': lastUpdated},
+            }),
+            millis,
+          ],
+        );
+    final t = DateTime.utc(2030, 1, 1, 12).millisecondsSinceEpoch;
+    // A version with no meta, one with a time-zone offset, one whose meta
+    // names another millisecond, and the current one; then one at 0.
+    await row('resources_history', '9', t, null);
+    await row('resources_history', '10', t, '2030-01-01T14:00:00.000007+02:00');
+    await row('resources_history', '11', t, '2031-01-01T00:00:00.000000Z');
+    await row('resources', '12', t, '2030-01-01T12:00:00.000009Z');
+    await row('resources_history', '1', 0, null);
+    await db.addVersionStampColumn();
+    final stamps = {
+      for (final r in await db
+          .customSelect(
+            'SELECT version_id, stamp FROM resources_history UNION ALL '
+            'SELECT version_id, stamp FROM resources',
+          )
+          .get())
+        r.read<String>('version_id'): r.read<int>('stamp'),
+    };
+    expect(stamps, {
+      '9': t * 1000,
+      '10': t * 1000 + 7,
+      '11': t * 1000,
+      '12': t * 1000 + 9,
+      '1': 0,
+    });
+    // 9 and 11 share a stamp: their order inside the millisecond was
+    // never recorded, so nothing can recover it.
+    final order = versions(await dao.getHistory('Patient', 'b'));
+    expect(order.take(2), ['12', '10']);
+    expect(order.skip(2).take(2).toSet(), {'9', '11'});
+    expect(order.last, '1');
   });
 }
