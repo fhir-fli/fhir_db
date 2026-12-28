@@ -649,6 +649,7 @@ class FhirDao<R extends FhirNode, T extends Object>
         id: Value(r.resourceId!),
         resource: Value(model.toJsonText(r)),
         lastUpdated: Value(r.metaLastUpdated!.millisecondsSinceEpoch),
+        stamp: Value(r.metaLastUpdated!.microsecondsSinceEpoch),
         versionId: Value(r.metaVersionId ?? '1'),
       );
 
@@ -661,6 +662,7 @@ class FhirDao<R extends FhirNode, T extends Object>
         versionId: Value(row.versionId),
         resource: Value(row.resource),
         lastUpdated: Value(row.lastUpdated),
+        stamp: Value(row.stamp),
       );
 
   /// As [_historyRowFrom], from a row not yet written (a batch's earlier
@@ -672,6 +674,7 @@ class FhirDao<R extends FhirNode, T extends Object>
         versionId: row.versionId,
         resource: row.resource,
         lastUpdated: row.lastUpdated,
+        stamp: row.stamp,
       );
 
   /// The stored current row of a resource, or null.
@@ -758,7 +761,7 @@ class FhirDao<R extends FhirNode, T extends Object>
         final slice = all.sublist(i, math.min(i + chunk, all.length));
         final placeholders = List.filled(slice.length, '?').join(', ');
         final found = await customSelect(
-          'SELECT id, resource, last_updated, version_id, '
+          'SELECT id, resource, last_updated, stamp, version_id, '
           r"json_extract(resource, '$.meta') AS meta "
           'FROM resources WHERE resource_type = ? AND id IN ($placeholders)',
           variables: [
@@ -779,6 +782,7 @@ class FhirDao<R extends FhirNode, T extends Object>
               versionId: Value(row.read<String>('version_id')),
               resource: Value(row.read<String>('resource')),
               lastUpdated: Value(row.read<int>('last_updated')),
+              stamp: Value(row.read<int>('stamp')),
             ),
           );
         }
@@ -858,6 +862,7 @@ class FhirDao<R extends FhirNode, T extends Object>
             }),
           ),
           lastUpdated: Value(now.millisecondsSinceEpoch),
+          stamp: Value(now.microsecondsSinceEpoch),
           deleted: const Value(true),
         ),
       );
@@ -972,7 +977,7 @@ class FhirDao<R extends FhirNode, T extends Object>
     int? offset,
   }) async {
     var sql = 'SELECT * FROM (${_versionsSql(since: since, at: at)}) v '
-        'ORDER BY last_updated DESC, version_id DESC';
+        'ORDER BY last_updated DESC, stamp DESC, version_id DESC';
     if (at != null) {
       sql += ' LIMIT 1';
     } else if (count != null) {
@@ -999,7 +1004,9 @@ class FhirDao<R extends FhirNode, T extends Object>
   /// used. Variables: [_versionsVariables].
   String _versionsSql({DateTime? since, DateTime? at}) {
     final time = at != null
-        ? 'AND last_updated <= ? '
+        // To the microsecond: a version saved later in the millisecond [at]
+        // names was not yet current at [at].
+        ? 'AND stamp <= ? '
         : since != null
             // R4B http.html §3.1.0.12 (read 2026-11-19): `_since` is "Only
             // include resource versions that were created at or after the
@@ -1008,11 +1015,11 @@ class FhirDao<R extends FhirNode, T extends Object>
             ? 'AND last_updated >= ? '
             : '';
     return 'SELECT resource_type, id, version_id, resource, last_updated, '
-        'deleted FROM resources_history '
+        'stamp, deleted FROM resources_history '
         'WHERE resource_type = ? AND id = ? $time'
         'UNION ALL '
         'SELECT resource_type, id, version_id, resource, last_updated, '
-        '0 AS deleted FROM resources '
+        'stamp, 0 AS deleted FROM resources '
         'WHERE resource_type = ? AND id = ? $time';
   }
 
@@ -1022,12 +1029,14 @@ class FhirDao<R extends FhirNode, T extends Object>
     DateTime? since,
     DateTime? at,
   ) {
-    final time = at ?? since;
     return [
       for (var half = 0; half < 2; half++) ...[
         Variable.withString(resourceType),
         Variable.withString(id),
-        if (time != null) Variable.withInt(time.millisecondsSinceEpoch),
+        if (at != null)
+          Variable.withInt(at.microsecondsSinceEpoch)
+        else if (since != null)
+          Variable.withInt(since.millisecondsSinceEpoch),
       ],
     ];
   }

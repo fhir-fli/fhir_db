@@ -1,5 +1,25 @@
 # fhir_db
 
+## [0.17.0]
+
+- **Breaking for a subclass that reads history rows with its own SQL:** the
+  generated `Resource` and `ResourcesHistoryData` rows gain a required
+  `stamp`, so a raw SELECT mapped through `resourcesHistory.map` must
+  select it, and a backup copied with `SELECT *` must match the new column.
+- **History keeps save order inside one millisecond.** `last_updated`
+  holds milliseconds, and the store clock gives versions a microsecond
+  apart, so the versions one transaction writes share a millisecond.
+  Inside it, history was ordered by version id, which is text: version 9
+  listed above version 10, and `_at` could return 9 as current. Each
+  version now carries `stamp`, its save time in microseconds (the instant
+  `meta.lastUpdated` already holds), and history orders by it; `_at` cuts
+  at the microsecond. R4B
+  http.html §3.1.0.12: history is "sorted with oldest versions last".
+- Schema 16 adds the column to `resources` and `resources_history` and
+  fills it from each stored version's `meta.lastUpdated`
+  (`addVersionStampColumn`, public for a subclass with its own
+  migration).
+
 ## [0.16.8]
 
 - **Requires fhir_path 0.16.0.** Its host interface made
